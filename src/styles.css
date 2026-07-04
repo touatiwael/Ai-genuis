@@ -225,10 +225,19 @@
 }
 
 @utility bg-grid-faint {
+  /* Dark navy lines in light mode; brighter lines in dark mode.
+     --grid-line is defined per-theme in :root / .dark below. */
   background-image:
-    linear-gradient(to right, oklch(1 0 0 / 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, oklch(1 0 0 / 0.04) 1px, transparent 1px);
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size: 48px 48px;
+}
+
+:root {
+  --grid-line: oklch(0.19 0.04 260 / 0.14);
+}
+.dark {
+  --grid-line: oklch(1 0 0 / 0.1);
 }
 
 @utility shadow-glow {

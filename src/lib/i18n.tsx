@@ -17,8 +17,8 @@ const dictionaries: Record<Lang, Dict> = {
     "nav.signin": "Se connecter",
     "nav.getStarted": "Commencer",
     "hero.badge": "IA socratique, conçue pour les maths",
-    "hero.title1": "Maîtrise les maths comme un",
-    "hero.title2": "mathématicien.",
+    "hero.title1": "Maîtrise les maths comme",
+    "hero.title2": "un mathématicien.",
     "hero.subtitle": "MathGenius AI guide les élèves vers la réponse au lieu de la donner. LaTeX en direct, séries gamifiées et analytique de classe — dans un tableau de bord unique.",
     "hero.cta.primary": "Commencer gratuitement",
     "hero.cta.secondary": "J'ai déjà un compte",
@@ -46,7 +46,7 @@ const dictionaries: Record<Lang, Dict> = {
 
 // Rotating variants for the highlighted hero word. Same context, same language.
 export const HERO_TITLE2_VARIANTS: Record<Lang, string[]> = {
-  fr: ["mathématicien.", "génie.", "chercheur.", "prodige.", "savant."],
+  fr: ["un mathématicien.", "un génie.", "un chercheur.", "un prodige.", "un savant."],
   tn: ["رياضياتي.", "عبقري.", "باحث.", "نابغة.", "عالم."],
 };
 

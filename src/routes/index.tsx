@@ -31,13 +31,37 @@ function Landing() {
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-background text-foreground">
+      <style>{`
+        .hero-vignette {
+          --vignette-center: 90%;
+          --vignette-mid: 70%;
+          --vignette-fade: 40%;
+          --vignette-edge: 75%;
+        }
+        @media (min-width: 640px) {
+          .hero-vignette {
+            --vignette-center: 84%;
+            --vignette-mid: 60%;
+            --vignette-fade: 28%;
+            --vignette-edge: 60%;
+          }
+        }
+        @media (min-width: 1024px) {
+          .hero-vignette {
+            --vignette-center: 78%;
+            --vignette-mid: 50%;
+            --vignette-fade: 18%;
+            --vignette-edge: 50%;
+          }
+        }
+      `}</style>
       {/* Ambient background - chalk math doodles */}
       <div
-        className="pointer-events-none absolute inset-0 bg-repeat opacity-[0.08] invert dark:invert-0 dark:opacity-[0.14]"
-        style={{ backgroundImage: `url(${mathDoodles})`, backgroundSize: "560px 560px" }}
+        className="pointer-events-none absolute inset-0 bg-repeat opacity-[0.05] invert dark:opacity-[0.09] sm:opacity-[0.07] dark:sm:opacity-[0.13] lg:opacity-[0.09] dark:lg:opacity-[0.17]"
+        style={{ backgroundImage: `url(${mathDoodles})`, backgroundSize: "480px 480px" }}
       />
       {/* Readability overlay: radial vignette focusing hero + edge fades */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,color-mix(in_oklab,var(--background)_82%,transparent)_0%,color-mix(in_oklab,var(--background)_55%,transparent)_35%,color-mix(in_oklab,var(--background)_25%,transparent)_65%,color-mix(in_oklab,var(--background)_55%,transparent)_100%)]" />
+      <div className="hero-vignette pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,color-mix(in_oklab,var(--background)_var(--vignette-center),transparent)_0%,color-mix(in_oklab,var(--background)_var(--vignette-mid),transparent)_35%,color-mix(in_oklab,var(--background)_var(--vignette-fade),transparent)_65%,color-mix(in_oklab,var(--background)_var(--vignette-edge),transparent)_100%)]" />
       <div className="pointer-events-none absolute -left-40 top-1/4 h-96 w-96 rounded-full bg-primary/25 blur-3xl" />
       <div className="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-gold/10 blur-3xl" />
 

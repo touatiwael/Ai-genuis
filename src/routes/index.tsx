@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PrefsToggle } from "@/components/prefs-toggle";
 import { useI18n } from "@/lib/i18n";
+import mathDoodles from "@/assets/math-doodles.jpg";
 
 export const Route = createFileRoute("/")({
   head: () => ({

@@ -89,11 +89,11 @@ const I18nContext = createContext<Ctx | null>(null);
 const STORAGE_KEY = "mg_lang";
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>("en");
+  const [lang, setLangState] = useState<Lang>("tn");
 
   useEffect(() => {
     const stored = (typeof localStorage !== "undefined" && (localStorage.getItem(STORAGE_KEY) as Lang | null)) || null;
-    if (stored && dictionaries[stored]) applyLang(stored, setLangState);
+    applyLang(stored && dictionaries[stored] ? stored : "tn", setLangState);
   }, []);
 
   const setLang = (l: Lang) => {

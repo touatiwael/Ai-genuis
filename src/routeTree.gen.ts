@@ -9,13 +9,23 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as StudentRouteImport } from './routes/student'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SigninRouteImport } from './routes/signin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as TeacherIndexRouteImport } from './routes/teacher.index'
 import { Route as StudentIndexRouteImport } from './routes/student.index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as StudentTutorRouteImport } from './routes/student.tutor'
+import { Route as StudentProgressRouteImport } from './routes/student.progress'
+import { Route as StudentPracticeRouteImport } from './routes/student.practice'
+import { Route as StudentLessonsRouteImport } from './routes/student.lessons'
 
+const StudentRoute = StudentRouteImport.update({
+  id: '/student',
+  path: '/student',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
@@ -37,20 +47,45 @@ const TeacherIndexRoute = TeacherIndexRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const StudentIndexRoute = StudentIndexRouteImport.update({
-  id: '/student/',
-  path: '/student/',
-  getParentRoute: () => rootRouteImport,
+  id: '/',
+  path: '/',
+  getParentRoute: () => StudentRoute,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/admin/',
   path: '/admin/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StudentTutorRoute = StudentTutorRouteImport.update({
+  id: '/tutor',
+  path: '/tutor',
+  getParentRoute: () => StudentRoute,
+} as any)
+const StudentProgressRoute = StudentProgressRouteImport.update({
+  id: '/progress',
+  path: '/progress',
+  getParentRoute: () => StudentRoute,
+} as any)
+const StudentPracticeRoute = StudentPracticeRouteImport.update({
+  id: '/practice',
+  path: '/practice',
+  getParentRoute: () => StudentRoute,
+} as any)
+const StudentLessonsRoute = StudentLessonsRouteImport.update({
+  id: '/lessons',
+  path: '/lessons',
+  getParentRoute: () => StudentRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/signin': typeof SigninRoute
   '/signup': typeof SignupRoute
+  '/student': typeof StudentRouteWithChildren
+  '/student/lessons': typeof StudentLessonsRoute
+  '/student/practice': typeof StudentPracticeRoute
+  '/student/progress': typeof StudentProgressRoute
+  '/student/tutor': typeof StudentTutorRoute
   '/admin/': typeof AdminIndexRoute
   '/student/': typeof StudentIndexRoute
   '/teacher/': typeof TeacherIndexRoute
@@ -59,6 +94,10 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/signin': typeof SigninRoute
   '/signup': typeof SignupRoute
+  '/student/lessons': typeof StudentLessonsRoute
+  '/student/practice': typeof StudentPracticeRoute
+  '/student/progress': typeof StudentProgressRoute
+  '/student/tutor': typeof StudentTutorRoute
   '/admin': typeof AdminIndexRoute
   '/student': typeof StudentIndexRoute
   '/teacher': typeof TeacherIndexRoute
@@ -68,20 +107,51 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/signin': typeof SigninRoute
   '/signup': typeof SignupRoute
+  '/student': typeof StudentRouteWithChildren
+  '/student/lessons': typeof StudentLessonsRoute
+  '/student/practice': typeof StudentPracticeRoute
+  '/student/progress': typeof StudentProgressRoute
+  '/student/tutor': typeof StudentTutorRoute
   '/admin/': typeof AdminIndexRoute
   '/student/': typeof StudentIndexRoute
   '/teacher/': typeof TeacherIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/signin' | '/signup' | '/admin/' | '/student/' | '/teacher/'
+  fullPaths:
+    | '/'
+    | '/signin'
+    | '/signup'
+    | '/student'
+    | '/student/lessons'
+    | '/student/practice'
+    | '/student/progress'
+    | '/student/tutor'
+    | '/admin/'
+    | '/student/'
+    | '/teacher/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/signin' | '/signup' | '/admin' | '/student' | '/teacher'
+  to:
+    | '/'
+    | '/signin'
+    | '/signup'
+    | '/student/lessons'
+    | '/student/practice'
+    | '/student/progress'
+    | '/student/tutor'
+    | '/admin'
+    | '/student'
+    | '/teacher'
   id:
     | '__root__'
     | '/'
     | '/signin'
     | '/signup'
+    | '/student'
+    | '/student/lessons'
+    | '/student/practice'
+    | '/student/progress'
+    | '/student/tutor'
     | '/admin/'
     | '/student/'
     | '/teacher/'
@@ -91,13 +161,20 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SigninRoute: typeof SigninRoute
   SignupRoute: typeof SignupRoute
+  StudentRoute: typeof StudentRouteWithChildren
   AdminIndexRoute: typeof AdminIndexRoute
-  StudentIndexRoute: typeof StudentIndexRoute
   TeacherIndexRoute: typeof TeacherIndexRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/student': {
+      id: '/student'
+      path: '/student'
+      fullPath: '/student'
+      preLoaderRoute: typeof StudentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/signup': {
       id: '/signup'
       path: '/signup'
@@ -128,10 +205,10 @@ declare module '@tanstack/react-router' {
     }
     '/student/': {
       id: '/student/'
-      path: '/student'
+      path: '/'
       fullPath: '/student/'
       preLoaderRoute: typeof StudentIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof StudentRoute
     }
     '/admin/': {
       id: '/admin/'
@@ -140,15 +217,62 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/student/tutor': {
+      id: '/student/tutor'
+      path: '/tutor'
+      fullPath: '/student/tutor'
+      preLoaderRoute: typeof StudentTutorRouteImport
+      parentRoute: typeof StudentRoute
+    }
+    '/student/progress': {
+      id: '/student/progress'
+      path: '/progress'
+      fullPath: '/student/progress'
+      preLoaderRoute: typeof StudentProgressRouteImport
+      parentRoute: typeof StudentRoute
+    }
+    '/student/practice': {
+      id: '/student/practice'
+      path: '/practice'
+      fullPath: '/student/practice'
+      preLoaderRoute: typeof StudentPracticeRouteImport
+      parentRoute: typeof StudentRoute
+    }
+    '/student/lessons': {
+      id: '/student/lessons'
+      path: '/lessons'
+      fullPath: '/student/lessons'
+      preLoaderRoute: typeof StudentLessonsRouteImport
+      parentRoute: typeof StudentRoute
+    }
   }
 }
+
+interface StudentRouteChildren {
+  StudentLessonsRoute: typeof StudentLessonsRoute
+  StudentPracticeRoute: typeof StudentPracticeRoute
+  StudentProgressRoute: typeof StudentProgressRoute
+  StudentTutorRoute: typeof StudentTutorRoute
+  StudentIndexRoute: typeof StudentIndexRoute
+}
+
+const StudentRouteChildren: StudentRouteChildren = {
+  StudentLessonsRoute: StudentLessonsRoute,
+  StudentPracticeRoute: StudentPracticeRoute,
+  StudentProgressRoute: StudentProgressRoute,
+  StudentTutorRoute: StudentTutorRoute,
+  StudentIndexRoute: StudentIndexRoute,
+}
+
+const StudentRouteWithChildren =
+  StudentRoute._addFileChildren(StudentRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SigninRoute: SigninRoute,
   SignupRoute: SignupRoute,
+  StudentRoute: StudentRouteWithChildren,
   AdminIndexRoute: AdminIndexRoute,
-  StudentIndexRoute: StudentIndexRoute,
   TeacherIndexRoute: TeacherIndexRoute,
 }
 export const routeTree = rootRouteImport

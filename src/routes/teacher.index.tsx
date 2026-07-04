@@ -1,6 +1,6 @@
 import { createFileRoute, Navigate, useNavigate } from "@tanstack/react-router";
 import { useAuth } from "@/lib/auth";
-import { DashboardStub } from "./student.index";
+import { DashboardStub } from "@/components/dashboard-stub";
 
 export const Route = createFileRoute("/teacher/")({
   component: TeacherHome,

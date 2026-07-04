@@ -1,33 +1,15 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
-export type Lang = "en" | "fr" | "ar" | "tn";
+export type Lang = "fr" | "tn";
 
 export const LANGUAGES: { code: Lang; label: string; native: string; dir: "ltr" | "rtl" }[] = [
-  { code: "en", label: "English", native: "English", dir: "ltr" },
-  { code: "fr", label: "French", native: "Français", dir: "ltr" },
-  { code: "ar", label: "Arabic", native: "العربية", dir: "rtl" },
   { code: "tn", label: "Tunisian", native: "تونسي", dir: "rtl" },
+  { code: "fr", label: "French", native: "Français", dir: "ltr" },
 ];
 
 type Dict = Record<string, string>;
 
 const dictionaries: Record<Lang, Dict> = {
-  en: {
-    "nav.how": "How it works",
-    "nav.analytics": "Analytics",
-    "nav.voices": "Voices",
-    "nav.signin": "Sign in",
-    "nav.getStarted": "Get started",
-    "hero.badge": "Socratic AI, built for math",
-    "hero.title1": "Master math like a",
-    "hero.title2": "mathematician thinks.",
-    "hero.subtitle": "MathGenius AI guides students to the answer instead of handing it over. Live LaTeX, gamified streaks, and classroom analytics — all under one deep-space dashboard.",
-    "hero.cta.primary": "Start learning free",
-    "hero.cta.secondary": "I already have an account",
-    "theme.light": "Light mode",
-    "theme.dark": "Dark mode",
-    "lang.label": "Language",
-  },
   fr: {
     "nav.how": "Comment ça marche",
     "nav.analytics": "Analytique",
@@ -43,22 +25,6 @@ const dictionaries: Record<Lang, Dict> = {
     "theme.light": "Mode clair",
     "theme.dark": "Mode sombre",
     "lang.label": "Langue",
-  },
-  ar: {
-    "nav.how": "كيف يعمل",
-    "nav.analytics": "التحليلات",
-    "nav.voices": "الآراء",
-    "nav.signin": "تسجيل الدخول",
-    "nav.getStarted": "ابدأ الآن",
-    "hero.badge": "ذكاء اصطناعي سقراطي مصمم للرياضيات",
-    "hero.title1": "أتقن الرياضيات مثل",
-    "hero.title2": "عالم رياضيات.",
-    "hero.subtitle": "يوجه MathGenius AI الطلاب نحو الإجابة بدلاً من تقديمها. لاتيك مباشر، سلاسل تحفيزية، وتحليلات صفية — في لوحة تحكم واحدة.",
-    "hero.cta.primary": "ابدأ التعلم مجاناً",
-    "hero.cta.secondary": "لدي حساب بالفعل",
-    "theme.light": "الوضع الفاتح",
-    "theme.dark": "الوضع الداكن",
-    "lang.label": "اللغة",
   },
   tn: {
     "nav.how": "كيفاش يخدم",
@@ -78,6 +44,12 @@ const dictionaries: Record<Lang, Dict> = {
   },
 };
 
+// Rotating variants for the highlighted hero word. Same context, same language.
+export const HERO_TITLE2_VARIANTS: Record<Lang, string[]> = {
+  fr: ["mathématicien.", "génie.", "chercheur.", "prodige.", "savant."],
+  tn: ["رياضياتي.", "عبقري.", "باحث.", "نابغة.", "عالم."],
+};
+
 type Ctx = {
   lang: Lang;
   setLang: (l: Lang) => void;
@@ -87,19 +59,16 @@ type Ctx = {
 
 const I18nContext = createContext<Ctx | null>(null);
 const STORAGE_KEY = "mg_lang";
+const DEFAULT_LANG: Lang = "tn";
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>("tn");
+  const [lang, setLangState] = useState<Lang>(DEFAULT_LANG);
 
-  // Restore saved preference on first mount (falls back to Tunisian).
   useEffect(() => {
     const stored = (typeof localStorage !== "undefined" && (localStorage.getItem(STORAGE_KEY) as Lang | null)) || null;
-    applyLang(stored && dictionaries[stored] ? stored : "tn", setLangState);
+    applyLang(stored && dictionaries[stored] ? stored : DEFAULT_LANG, setLangState);
   }, []);
 
-  // Re-assert <html lang/dir> whenever the language changes — protects against
-  // route-level shells (e.g. RootShell's static lang="en") overwriting it after
-  // navigation, login, or role switches.
   useEffect(() => {
     if (typeof document === "undefined") return;
     const entry = LANGUAGES.find((x) => x.code === lang)!;
@@ -107,7 +76,6 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     document.documentElement.dir = entry.dir;
   }, [lang]);
 
-  // Keep language in sync across tabs / sessions.
   useEffect(() => {
     if (typeof window === "undefined") return;
     const onStorage = (e: StorageEvent) => {
@@ -130,7 +98,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       lang,
       setLang,
       dir: entry.dir,
-      t: (key: string) => dictionaries[lang][key] ?? dictionaries.en[key] ?? key,
+      t: (key: string) => dictionaries[lang][key] ?? dictionaries[DEFAULT_LANG][key] ?? key,
     };
   }, [lang]);
 

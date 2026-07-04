@@ -106,6 +106,10 @@
   --input: oklch(0.28 0.05 258);
   --ring: oklch(0.58 0.22 265);
 
+  --gradient-start: oklch(0.98 0.005 250);
+  --gradient-mid: oklch(0.72 0.20 265);
+  --gradient-end: oklch(0.78 0.15 75);
+
   --chart-1: oklch(0.58 0.22 265);
   --chart-2: oklch(0.78 0.15 75);
   --chart-3: oklch(0.72 0.17 155);

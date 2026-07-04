@@ -17,7 +17,7 @@ function TeacherLayout() {
   const navigate = useNavigate();
 
   if (loading) return null;
-  if (!user) return <Navigate to="/signin" />;
+  if (!user) return <Navigate to="/" />;
   if (user.role !== "teacher") return <Navigate to="/" />;
 
   return (

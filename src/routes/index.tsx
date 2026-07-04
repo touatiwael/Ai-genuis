@@ -343,6 +343,117 @@ function Landing() {
         </div>
       </section>
 
+      {/* Features */}
+      <section id="features" className="mx-auto max-w-7xl px-6 py-24">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="font-mono text-xs uppercase tracking-widest text-primary">Features</p>
+          <h2 className="mt-3 font-display text-4xl font-bold md:text-5xl">Everything a math classroom needs.</h2>
+          <p className="mt-4 text-muted-foreground">
+            One dashboard for students, teachers, and admins — designed with the classroom, not around it.
+          </p>
+        </div>
+        <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {features.map((f, i) => (
+            <RevealCard key={f.title} delay={i * 0.05}>
+              <Card className="h-full border-border/60 bg-surface/50 transition hover:border-primary/40">
+                <CardContent className="p-6">
+                  <div className="mb-4 grid h-10 w-10 place-items-center rounded-lg bg-primary/15 text-primary ring-1 ring-primary/25">
+                    <f.icon className="h-4 w-4" />
+                  </div>
+                  <h3 className="font-display text-lg font-semibold">{f.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.body}</p>
+                </CardContent>
+              </Card>
+            </RevealCard>
+          ))}
+        </div>
+      </section>
+
+      {/* Pricing */}
+      <section id="pricing" className="border-y border-border/50 bg-surface/30">
+        <div className="mx-auto max-w-7xl px-6 py-24">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="font-mono text-xs uppercase tracking-widest text-primary">Pricing</p>
+            <h2 className="mt-3 font-display text-4xl font-bold md:text-5xl">
+              Free for students. Fair for schools.
+            </h2>
+            <p className="mt-4 text-muted-foreground">
+              Individual learners never pay a cent. Classrooms and districts pay only for active seats.
+            </p>
+          </div>
+
+          <div className="mt-14 grid gap-6 md:grid-cols-3">
+            {pricing.map((p, i) => (
+              <RevealCard key={p.name} delay={i * 0.08}>
+                <Card
+                  className={cn(
+                    "relative h-full border-border/60 bg-background/70",
+                    p.highlight && "border-primary/60 bg-surface/70 shadow-glow",
+                  )}
+                >
+                  {p.highlight && (
+                    <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 gap-1 border-primary/40 bg-primary text-primary-foreground">
+                      <Sparkles className="h-3 w-3" /> Most popular
+                    </Badge>
+                  )}
+                  <CardContent className="flex h-full flex-col p-8">
+                    <p className="font-display text-lg font-semibold">{p.name}</p>
+                    <div className="mt-4 flex items-baseline gap-1">
+                      <span className="font-display text-4xl font-bold">{p.price}</span>
+                      <span className="text-sm text-muted-foreground">{p.tag}</span>
+                    </div>
+                    <p className="mt-3 min-h-[3rem] text-sm text-muted-foreground">{p.blurb}</p>
+                    <ul className="mt-6 space-y-2.5 text-sm">
+                      {p.features.map((f) => (
+                        <li key={f} className="flex items-start gap-2">
+                          <Check
+                            className={cn(
+                              "mt-0.5 h-4 w-4 shrink-0",
+                              p.highlight ? "text-primary" : "text-success",
+                            )}
+                          />
+                          <span>{f}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <Button
+                      asChild
+                      className={cn("mt-8 w-full", p.highlight && "shadow-glow")}
+                      variant={p.highlight ? "default" : "outline"}
+                    >
+                      <Link to="/signup">{p.cta}</Link>
+                    </Button>
+                  </CardContent>
+                </Card>
+              </RevealCard>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section id="faq" className="mx-auto max-w-4xl px-6 py-24">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="font-mono text-xs uppercase tracking-widest text-primary">FAQ</p>
+          <h2 className="mt-3 font-display text-4xl font-bold md:text-5xl">Questions, answered.</h2>
+        </div>
+        <RevealCard>
+          <Accordion type="single" collapsible className="mt-12 w-full">
+            {faqs.map((f, i) => (
+              <AccordionItem key={f.q} value={`item-${i}`} className="border-border/60">
+                <AccordionTrigger className="text-left font-display text-base font-semibold hover:no-underline">
+                  {f.q}
+                </AccordionTrigger>
+                <AccordionContent className="text-sm leading-relaxed text-muted-foreground">
+                  {f.a}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </RevealCard>
+      </section>
+
+
       {/* Testimonials */}
       <section id="voices" className="mx-auto max-w-7xl px-6 py-24">
         <div className="mx-auto max-w-2xl text-center">

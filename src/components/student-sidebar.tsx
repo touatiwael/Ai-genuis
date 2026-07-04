@@ -97,10 +97,10 @@ export function StudentSidebar() {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
-              className="flex w-full items-center gap-3 rounded-lg p-2 text-start transition-colors hover:bg-sidebar-accent"
+              className={`flex w-full items-center gap-3 rounded-lg p-2 text-start transition-colors hover:bg-sidebar-accent ${collapsed ? "justify-center" : ""}`}
               aria-label={t("user.profile")}
             >
-              <Avatar className="h-10 w-10 ring-2 ring-primary/30">
+              <Avatar className="h-10 w-10 shrink-0 ring-2 ring-primary/30">
                 {profile.avatarDataUrl ? (
                   <AvatarImage src={profile.avatarDataUrl} alt={displayName} />
                 ) : null}

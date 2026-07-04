@@ -98,8 +98,8 @@ function Landing() {
           transition={{ duration: 0.5, ease: "easeOut" }}
           className="font-display text-4xl font-bold leading-tight tracking-tight sm:text-6xl"
         >
-          {t("hero.title1")}{" "}
-          <span className="relative inline-block align-baseline">
+          <span className="block">{t("hero.title1")}</span>
+          <span className="relative block whitespace-nowrap text-4xl sm:text-6xl lg:text-7xl">
             <AnimatePresence mode="wait" initial={false}>
               <motion.span
                 key={variants[wordIndex]}

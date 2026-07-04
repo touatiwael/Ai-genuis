@@ -231,6 +231,7 @@
     linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size: 48px 48px;
+  transition: --grid-line 0.3s ease;
 }
 
 :root {

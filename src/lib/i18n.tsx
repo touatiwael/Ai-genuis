@@ -47,7 +47,7 @@ const dictionaries: Record<Lang, Dict> = {
 // Rotating variants for the highlighted hero word. Same context, same language.
 export const HERO_TITLE2_VARIANTS: Record<Lang, string[]> = {
   fr: ["un mathématicien.", "un génie.", "un chercheur.", "un prodige.", "un savant."],
-  tn: ["رياضياتي.", "عبقري.", "باحث.", "نابغة.", "عالم."],
+  tn: ["الرياضياتي.", "العبقري.", "الباحث.", "النابغة.", "العالم."],
 };
 
 type Ctx = {

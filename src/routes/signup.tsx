@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { dashboardPathForRole, useAuth, type Role } from "@/lib/auth";
 import { AuthShell } from "./signin";
+import { SocialAuth } from "@/components/social-auth";
 
 export const Route = createFileRoute("/signup")({
   head: () => ({
@@ -63,6 +64,9 @@ function SignUp() {
         </>
       }
     >
+      <div className="mb-5">
+        <SocialAuth label="or sign up with email" />
+      </div>
       <form onSubmit={submit} className="space-y-5">
         <div className="grid grid-cols-2 gap-3">
           {roles.map((r) => {

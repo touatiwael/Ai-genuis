@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { PrefsToggle } from "@/components/prefs-toggle";
-import { useI18n } from "@/lib/i18n";
+import { HERO_TITLE2_VARIANTS, useI18n } from "@/lib/i18n";
 import mathDoodles from "@/assets/math-doodles.png";
 
 export const Route = createFileRoute("/")({

@@ -92,13 +92,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("tn");
 
   useEffect(() => {
-    // Apply default language direction on first mount (before user preference loads).
-    applyLang("tn", setLangState);
-  }, []);
-
-  useEffect(() => {
     const stored = (typeof localStorage !== "undefined" && (localStorage.getItem(STORAGE_KEY) as Lang | null)) || null;
-    if (stored && dictionaries[stored]) applyLang(stored, setLangState);
+    applyLang(stored && dictionaries[stored] ? stored : "tn", setLangState);
   }, []);
 
   const setLang = (l: Lang) => {

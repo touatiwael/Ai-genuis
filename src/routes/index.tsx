@@ -159,8 +159,9 @@ function Landing() {
           </Link>
           <nav className="hidden items-center gap-8 text-sm text-muted-foreground md:flex">
             <a href="#how" className="transition hover:text-foreground">{t("nav.how")}</a>
-            <a href="#analytics" className="transition hover:text-foreground">{t("nav.analytics")}</a>
-            <a href="#voices" className="transition hover:text-foreground">{t("nav.voices")}</a>
+            <a href="#features" className="transition hover:text-foreground">Features</a>
+            <a href="#pricing" className="transition hover:text-foreground">Pricing</a>
+            <a href="#faq" className="transition hover:text-foreground">FAQ</a>
           </nav>
           <div className="flex items-center gap-2">
             <PrefsToggle />

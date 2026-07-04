@@ -52,8 +52,11 @@ export function StudentSidebar() {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="border-b border-sidebar-border/60">
-        <Link to="/student" className="flex items-center gap-2 px-2 py-2">
-          <div className="grid h-10 w-10 place-items-center rounded-lg bg-primary shadow-glow">
+        <Link
+          to="/student"
+          className={`flex items-center gap-2 py-2 ${collapsed ? "justify-center px-0" : "px-2"}`}
+        >
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary shadow-glow">
             <span className="font-display text-base font-bold text-primary-foreground">∑</span>
           </div>
           {!collapsed && (

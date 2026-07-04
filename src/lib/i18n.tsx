@@ -89,7 +89,12 @@ const I18nContext = createContext<Ctx | null>(null);
 const STORAGE_KEY = "mg_lang";
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>("en");
+  const [lang, setLangState] = useState<Lang>("tn");
+
+  useEffect(() => {
+    // Apply default language direction on first mount (before user preference loads).
+    applyLang("tn", setLangState);
+  }, []);
 
   useEffect(() => {
     const stored = (typeof localStorage !== "undefined" && (localStorage.getItem(STORAGE_KEY) as Lang | null)) || null;

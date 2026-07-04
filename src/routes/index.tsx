@@ -99,16 +99,21 @@ function Landing() {
           className="font-display min-w-0 text-4xl font-bold leading-tight tracking-tight sm:text-6xl"
         >
           <span className="block min-w-0">{t("hero.title1")}</span>
-          <span className="relative block w-full min-w-0 whitespace-nowrap break-keep text-4xl sm:text-6xl lg:text-7xl">
+          <span className="relative block w-full min-w-0 whitespace-nowrap break-keep text-4xl sm:text-6xl lg:text-7xl" style={{ perspective: "1000px" }}>
             <AnimatePresence mode="wait" initial={false}>
               <motion.span
                 key={variants[wordIndex]}
-                initial={{ opacity: 0, y: "0.5em", rotateX: -60 }}
-                animate={{ opacity: 1, y: 0, rotateX: 0 }}
-                exit={{ opacity: 0, y: "-0.5em", rotateX: 60 }}
-                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                className="text-gradient-electric inline-block min-w-0"
-                style={{ transformOrigin: "50% 50%" }}
+                initial={{ opacity: 0, y: "0.4em", rotateX: -45, scale: 0.94 }}
+                animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
+                exit={{ opacity: 0, y: "-0.4em", rotateX: 45, scale: 1.04 }}
+                transition={{
+                  duration: 0.8,
+                  ease: [0.76, 0, 0.24, 1],
+                  opacity: { duration: 0.5, ease: [0.55, 0, 0.45, 1] },
+                  scale: { duration: 0.8, ease: [0.16, 1, 0.3, 1] },
+                }}
+                className="text-gradient-electric inline-block min-w-0 will-change-transform"
+                style={{ transformOrigin: "50% 55%" }}
               >
                 {variants[wordIndex]}
               </motion.span>

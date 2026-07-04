@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "sdk_version": "0.20.0",
+  "path": "/mcp",
+  "auth": {
+    "type": "none"
+  },
+  "mcp": {
+    "server": {
+      "name": "mathgenius-mcp",
+      "version": "0.1.0",
+      "title": "MathGenius AI"
+    },
+    "tools": [
+      {
+        "name": "generate_practice_question",
+        "title": "Generate practice question",
+        "description": "Generate a multiple-choice math practice question scaled to a student's XP. Returns the question, 4 choices, the correct index, and a short explanation.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "xp": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Student XP; higher XP yields harder questions."
+            },
+            "lang": {
+              "default": "fr",
+              "description": "Language: 'fr' French or 'tn' Tunisian Arabic.",
+              "type": "string",
+              "enum": [
+                "fr",
+                "tn"
+              ]
+            }
+          },
+          "required": [
+            "xp"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "tutor_ask",
+        "title": "Ask the MathGenius tutor",
+        "description": "Ask the Socratic math tutor a single question. Returns a guided response that nudges the student toward the answer rather than solving it outright.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "question": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The student's math question."
+            },
+            "lang": {
+              "default": "fr",
+              "description": "Language: 'fr' French or 'tn' Tunisian Arabic.",
+              "type": "string",
+              "enum": [
+                "fr",
+                "tn"
+              ]
+            }
+          },
+          "required": [
+            "question"
+          ]
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}

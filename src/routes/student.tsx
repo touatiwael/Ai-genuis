@@ -19,7 +19,7 @@ function StudentLayout() {
   const streak = readStreak();
 
   if (loading) return null;
-  if (!user) return <Navigate to="/signin" />;
+  if (!user) return <Navigate to="/" />;
   if (user.role !== "student") return <Navigate to="/" />;
 
   return (

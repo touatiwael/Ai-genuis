@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PrefsToggle } from "@/components/prefs-toggle";
 import { HERO_TITLE2_VARIANTS, useI18n } from "@/lib/i18n";
-import mathDoodles from "@/assets/math-doodles.png";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({

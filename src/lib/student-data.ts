@@ -181,10 +181,10 @@ export const TOPIC_MASTERY = [
 ];
 
 export const ACHIEVEMENTS = [
-  { id: "streak-7", label: "7-day streak", earned: true, icon: "🔥" },
-  { id: "quadratic-master", label: "Quadratic Master", earned: true, icon: "🎯" },
-  { id: "night-owl", label: "Night Owl", earned: true, icon: "🌙" },
-  { id: "calc-initiate", label: "Calculus Initiate", earned: false, icon: "∫" },
-  { id: "streak-30", label: "30-day streak", earned: false, icon: "🏆" },
-  { id: "perfect-set", label: "Perfect Practice Set", earned: false, icon: "💎" },
+  { id: "streak-7", label: "7-day streak", earned: true, icon: "flame" },
+  { id: "quadratic-master", label: "Quadratic Master", earned: true, icon: "target" },
+  { id: "night-owl", label: "Night Owl", earned: true, icon: "moon" },
+  { id: "calc-initiate", label: "Calculus Initiate", earned: false, icon: "integral" },
+  { id: "streak-30", label: "30-day streak", earned: false, icon: "trophy" },
+  { id: "perfect-set", label: "Perfect Practice Set", earned: false, icon: "award" },
 ];

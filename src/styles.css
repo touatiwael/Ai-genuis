@@ -224,6 +224,12 @@
   color: transparent;
 }
 
+@property --grid-line {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
 @utility bg-grid-faint {
   /* Dark navy lines in light mode; brighter lines in dark mode.
      --grid-line is defined per-theme in :root / .dark below. */

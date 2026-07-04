@@ -27,6 +27,7 @@ import { Route as StudentTutorRouteImport } from './routes/student.tutor'
 import { Route as StudentProgressRouteImport } from './routes/student.progress'
 import { Route as StudentPracticeRouteImport } from './routes/student.practice'
 import { Route as StudentLessonsRouteImport } from './routes/student.lessons'
+import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminSystemRouteImport } from './routes/admin.system'
 import { Route as AdminContentRouteImport } from './routes/admin.content'
@@ -121,6 +122,11 @@ const StudentLessonsRoute = StudentLessonsRouteImport.update({
   path: '/lessons',
   getParentRoute: () => StudentRoute,
 } as any)
+const ApiChatRoute = ApiChatRouteImport.update({
+  id: '/api/chat',
+  path: '/api/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminUsersRoute = AdminUsersRouteImport.update({
   id: '/users',
   path: '/users',
@@ -149,6 +155,7 @@ export interface FileRoutesByFullPath {
   '/admin/content': typeof AdminContentRoute
   '/admin/system': typeof AdminSystemRoute
   '/admin/users': typeof AdminUsersRoute
+  '/api/chat': typeof ApiChatRoute
   '/student/lessons': typeof StudentLessonsRoute
   '/student/practice': typeof StudentPracticeRoute
   '/student/progress': typeof StudentProgressRoute
@@ -169,6 +176,7 @@ export interface FileRoutesByTo {
   '/admin/content': typeof AdminContentRoute
   '/admin/system': typeof AdminSystemRoute
   '/admin/users': typeof AdminUsersRoute
+  '/api/chat': typeof ApiChatRoute
   '/student/lessons': typeof StudentLessonsRoute
   '/student/practice': typeof StudentPracticeRoute
   '/student/progress': typeof StudentProgressRoute
@@ -193,6 +201,7 @@ export interface FileRoutesById {
   '/admin/content': typeof AdminContentRoute
   '/admin/system': typeof AdminSystemRoute
   '/admin/users': typeof AdminUsersRoute
+  '/api/chat': typeof ApiChatRoute
   '/student/lessons': typeof StudentLessonsRoute
   '/student/practice': typeof StudentPracticeRoute
   '/student/progress': typeof StudentProgressRoute
@@ -218,6 +227,7 @@ export interface FileRouteTypes {
     | '/admin/content'
     | '/admin/system'
     | '/admin/users'
+    | '/api/chat'
     | '/student/lessons'
     | '/student/practice'
     | '/student/progress'
@@ -238,6 +248,7 @@ export interface FileRouteTypes {
     | '/admin/content'
     | '/admin/system'
     | '/admin/users'
+    | '/api/chat'
     | '/student/lessons'
     | '/student/practice'
     | '/student/progress'
@@ -261,6 +272,7 @@ export interface FileRouteTypes {
     | '/admin/content'
     | '/admin/system'
     | '/admin/users'
+    | '/api/chat'
     | '/student/lessons'
     | '/student/practice'
     | '/student/progress'
@@ -282,6 +294,7 @@ export interface RootRouteChildren {
   SignupRoute: typeof SignupRoute
   StudentRoute: typeof StudentRouteWithChildren
   TeacherRoute: typeof TeacherRouteWithChildren
+  ApiChatRoute: typeof ApiChatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -412,6 +425,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudentLessonsRouteImport
       parentRoute: typeof StudentRoute
     }
+    '/api/chat': {
+      id: '/api/chat'
+      path: '/api/chat'
+      fullPath: '/api/chat'
+      preLoaderRoute: typeof ApiChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/users': {
       id: '/admin/users'
       path: '/users'
@@ -497,6 +517,7 @@ const rootRouteChildren: RootRouteChildren = {
   SignupRoute: SignupRoute,
   StudentRoute: StudentRouteWithChildren,
   TeacherRoute: TeacherRouteWithChildren,
+  ApiChatRoute: ApiChatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

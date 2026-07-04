@@ -10,12 +10,13 @@ import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "sonner";
 import { dashboardPathForRole, useAuth } from "@/lib/auth";
 import { SocialAuth } from "@/components/social-auth";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/signin")({
   head: () => ({
     meta: [
-      { title: "Sign in — MathGenius AI" },
-      { name: "description", content: "Sign in to your MathGenius AI dashboard." },
+      { title: "MathGenius AI — Connexion" },
+      { name: "description", content: "Connecte-toi à ton espace MathGenius AI." },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -25,6 +26,7 @@ export const Route = createFileRoute("/signin")({
 function SignIn() {
   const { signIn } = useAuth();
   const navigate = useNavigate();
+  const { t } = useI18n();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -35,10 +37,10 @@ function SignIn() {
     setBusy(true);
     try {
       const u = await signIn(email, password);
-      toast.success(`Welcome back, ${u.displayName}`);
+      toast.success(t("auth.welcome_back", { name: u.displayName }));
       navigate({ to: dashboardPathForRole(u.role) });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Sign in failed");
+      toast.error(err instanceof Error ? err.message : t("auth.signin.failed"));
     } finally {
       setBusy(false);
     }
@@ -46,22 +48,22 @@ function SignIn() {
 
   return (
     <AuthShell
-      title="Welcome back"
-      subtitle="Pick up your streak where you left off."
+      title={t("auth.signin.title")}
+      subtitle={t("auth.signin.subtitle")}
       footer={
         <>
-          New here?{" "}
+          {t("auth.signin.new")}{" "}
           <Link to="/signup" className="font-medium text-primary hover:underline">
-            Create an account
+            {t("auth.signin.create")}
           </Link>
         </>
       }
     >
       <div className="space-y-5">
-        <SocialAuth label="or sign in with email" />
+        <SocialAuth label={t("auth.signin.or")} />
         <form onSubmit={submit} className="space-y-5">
           <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">{t("auth.email")}</Label>
             <Input
               id="email"
               type="email"
@@ -74,12 +76,12 @@ function SignIn() {
           </div>
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">{t("auth.password")}</Label>
               <Link
                 to="/forgot-password"
                 className="text-xs font-medium text-primary hover:underline"
               >
-                Forgot?
+                {t("auth.forgot")}
               </Link>
             </div>
             <Input
@@ -94,12 +96,8 @@ function SignIn() {
           </div>
           <Button type="submit" className="w-full gap-2 shadow-glow" disabled={busy}>
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
-            Sign in
+            {t("auth.signin.submit")}
           </Button>
-          <p className="text-center text-xs text-muted-foreground">
-            Tip: emails starting with <span className="font-mono">teacher@</span> or{" "}
-            <span className="font-mono">admin@</span> route to those dashboards in this demo.
-          </p>
         </form>
       </div>
     </AuthShell>
@@ -120,8 +118,8 @@ export function AuthShell({
   return (
     <div className="relative min-h-screen overflow-hidden">
       <div className="pointer-events-none absolute inset-0 bg-grid-faint opacity-40" />
-      <div className="pointer-events-none absolute -left-32 top-1/4 h-96 w-96 rounded-full bg-primary/30 blur-3xl" />
-      <div className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-gold/10 blur-3xl" />
+      <div className="pointer-events-none absolute -start-32 top-1/4 h-96 w-96 rounded-full bg-primary/30 blur-3xl" />
+      <div className="pointer-events-none absolute -end-24 bottom-0 h-80 w-80 rounded-full bg-gold/10 blur-3xl" />
 
       <div className="relative mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-12">
         <Link to="/" className="mb-10 flex items-center gap-2">

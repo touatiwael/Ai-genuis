@@ -96,10 +96,10 @@ function Landing() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
-          className="font-display text-4xl font-bold leading-tight tracking-tight sm:text-6xl"
+          className="font-display min-w-0 text-4xl font-bold leading-tight tracking-tight sm:text-6xl"
         >
-          <span className="block">{t("hero.title1")}</span>
-          <span className="relative block whitespace-nowrap text-4xl sm:text-6xl lg:text-7xl">
+          <span className="block min-w-0">{t("hero.title1")}</span>
+          <span className="relative block w-full min-w-0 whitespace-nowrap break-keep text-4xl sm:text-6xl lg:text-7xl">
             <AnimatePresence mode="wait" initial={false}>
               <motion.span
                 key={variants[wordIndex]}
@@ -107,7 +107,7 @@ function Landing() {
                 animate={{ opacity: 1, y: 0, rotateX: 0 }}
                 exit={{ opacity: 0, y: "-0.5em", rotateX: 60 }}
                 transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                className="text-gradient-electric inline-block"
+                className="text-gradient-electric inline-block min-w-0"
                 style={{ transformOrigin: "50% 50%" }}
               >
                 {variants[wordIndex]}

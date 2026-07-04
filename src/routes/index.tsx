@@ -99,7 +99,7 @@ function Landing() {
           className="font-display text-4xl font-bold leading-tight tracking-tight sm:text-6xl"
         >
           <span className="block">{t("hero.title1")}</span>
-          <span className="relative block whitespace-nowrap text-5xl sm:text-7xl lg:text-8xl">
+          <span className="relative block whitespace-nowrap text-4xl sm:text-6xl lg:text-7xl">
             <AnimatePresence mode="wait" initial={false}>
               <motion.span
                 key={variants[wordIndex]}

@@ -9,12 +9,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MathBlock } from "@/components/math";
+import { useI18n } from "@/lib/i18n";
 import { LESSONS, type Lesson } from "@/lib/student-data";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/student/lessons")({
   head: () => ({
-    meta: [{ title: "Lessons — MathGenius AI" }],
+    meta: [{ title: "MathGenius AI — Leçons" }],
   }),
   component: LessonsPage,
 });
@@ -22,26 +23,25 @@ export const Route = createFileRoute("/student/lessons")({
 type Filter = "all" | Lesson["topic"];
 
 function LessonsPage() {
+  const { t } = useI18n();
   const [filter, setFilter] = useState<Filter>("all");
   const filtered = filter === "all" ? LESSONS : LESSONS.filter((l) => l.topic === filter);
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-8">
       <div>
-        <p className="font-mono text-xs uppercase tracking-widest text-primary">Lessons</p>
-        <h1 className="mt-2 font-display text-3xl font-bold md:text-4xl">Guided lessons</h1>
-        <p className="mt-2 max-w-2xl text-muted-foreground">
-          Each lesson is a short, Socratic walk-through — you learn by answering, not by watching.
-        </p>
+        <p className="font-mono text-xs uppercase tracking-widest text-primary">{t("lessons.tag")}</p>
+        <h1 className="mt-2 font-display text-3xl font-bold md:text-4xl">{t("lessons.title")}</h1>
+        <p className="mt-2 max-w-2xl text-muted-foreground">{t("lessons.subtitle")}</p>
       </div>
 
       <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)} className="mt-6">
         <TabsList>
-          <TabsTrigger value="all">All</TabsTrigger>
-          <TabsTrigger value="Algebra">Algebra</TabsTrigger>
-          <TabsTrigger value="Geometry">Geometry</TabsTrigger>
-          <TabsTrigger value="Calculus">Calculus</TabsTrigger>
-          <TabsTrigger value="Probability">Probability</TabsTrigger>
+          <TabsTrigger value="all">{t("lessons.filter.all")}</TabsTrigger>
+          <TabsTrigger value="Algebra">{t("topic.Algebra")}</TabsTrigger>
+          <TabsTrigger value="Geometry">{t("topic.Geometry")}</TabsTrigger>
+          <TabsTrigger value="Calculus">{t("topic.Calculus")}</TabsTrigger>
+          <TabsTrigger value="Probability">{t("topic.Probability")}</TabsTrigger>
         </TabsList>
       </Tabs>
 
@@ -58,13 +58,13 @@ function LessonsPage() {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="secondary">{lesson.topic}</Badge>
+                      <Badge variant="secondary">{t(`topic.${lesson.topic}`)}</Badge>
                       <Badge variant="outline" className="text-xs">{lesson.level}</Badge>
                     </div>
                     <CardTitle className="mt-2 font-display">{lesson.title}</CardTitle>
                   </div>
                   <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <Clock className="h-3.5 w-3.5" /> {lesson.minutes}m
+                    <Clock className="h-3.5 w-3.5" /> {lesson.minutes}{t("topic.min")}
                   </div>
                 </div>
                 <CardDescription>{lesson.summary}</CardDescription>
@@ -73,17 +73,17 @@ function LessonsPage() {
                 <MathBlock tex={lesson.tex} />
                 <div>
                   <div className="mb-2 flex items-center justify-between text-xs text-muted-foreground">
-                    <span>{lesson.progress === 1 ? "Complete" : lesson.progress > 0 ? "In progress" : "Not started"}</span>
+                    <span>{lesson.progress === 1 ? t("lessons.status.complete") : lesson.progress > 0 ? t("lessons.status.progress") : t("lessons.status.notstarted")}</span>
                     <span className="font-mono">{Math.round(lesson.progress * 100)}%</span>
                   </div>
                   <Progress value={lesson.progress * 100} className="h-1.5" />
                   <Button
                     className="mt-4 w-full"
                     variant={lesson.progress === 1 ? "outline" : "default"}
-                    onClick={() => toast.success(`Opening "${lesson.title}" — coming online soon`)}
+                    onClick={() => toast.success(t("lessons.opening", { title: lesson.title }))}
                   >
-                    <PlayCircle className="mr-2 h-4 w-4" />
-                    {lesson.progress === 1 ? "Review" : lesson.progress > 0 ? "Continue" : "Start"}
+                    <PlayCircle className="me-2 h-4 w-4" />
+                    {lesson.progress === 1 ? t("lessons.action.review") : lesson.progress > 0 ? t("lessons.action.continue") : t("lessons.action.start")}
                   </Button>
                 </div>
               </CardContent>

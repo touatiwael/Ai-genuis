@@ -31,7 +31,7 @@ function Landing() {
   return (
     <div className="relative min-h-screen overflow-hidden bg-background text-foreground">
       {/* Ambient background */}
-      <div className="pointer-events-none absolute inset-0 bg-grid-faint opacity-40" />
+      <div className="pointer-events-none absolute inset-0 bg-grid-faint" />
       <div className="pointer-events-none absolute -left-40 top-1/4 h-96 w-96 rounded-full bg-primary/25 blur-3xl" />
       <div className="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-gold/10 blur-3xl" />
 

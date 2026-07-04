@@ -1,108 +1,193 @@
+import { useChat } from "@ai-sdk/react";
 import { createFileRoute } from "@tanstack/react-router";
+import { DefaultChatTransport, type UIMessage } from "ai";
 import { motion } from "framer-motion";
-import { Send, Sparkles } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { MessageSquarePlus, Send, Sparkles, Trash2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { MathInline } from "@/components/math";
+import { useI18n } from "@/lib/i18n";
+import { createThread, deleteThread, getThread, upsertThread, useThreads } from "@/lib/tutor-history";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/student/tutor")({
-  head: () => ({
-    meta: [{ title: "AI Tutor — MathGenius AI" }],
-  }),
+  head: () => ({ meta: [{ title: "AI Tutor — MathGenius" }] }),
   component: TutorPage,
 });
 
-interface Msg {
-  id: string;
-  role: "user" | "tutor";
-  text: string;
-  tex?: string;
+function TutorPage() {
+  const { t, lang } = useI18n();
+  const threads = useThreads();
+  const [activeId, setActiveId] = useState<string>("");
+  const bootstrappedRef = useRef(false);
+
+  // Bootstrap once: either open the most recent thread or create a new one.
+  useEffect(() => {
+    if (bootstrappedRef.current) return;
+    bootstrappedRef.current = true;
+    const existing = threads[0];
+    setActiveId(existing ? existing.id : createThread().id);
+  }, [threads]);
+
+  if (!activeId) return null;
+  return (
+    <TutorLayout
+      key={activeId}
+      activeId={activeId}
+      setActiveId={setActiveId}
+      threads={threads}
+      lang={lang}
+      t={t}
+    />
+  );
 }
 
-const SUGGESTIONS = [
-  "Help me solve 2x + 7 = 19",
-  "Explain the quadratic formula",
-  "Why does the Pythagorean theorem work?",
-  "What is a limit, in plain English?",
-];
+interface LayoutProps {
+  activeId: string;
+  setActiveId: (id: string) => void;
+  threads: ReturnType<typeof useThreads>;
+  lang: string;
+  t: (k: string, v?: Record<string, string | number>) => string;
+}
 
-const SEED: Msg[] = [
-  {
-    id: "1",
-    role: "tutor",
-    text: "Hey! I'm your Socratic tutor. I won't just give you the answer — I'll guide you to it. What are we working on?",
-  },
-];
-
-export function TutorPage() {
-  const [messages, setMessages] = useState<Msg[]>(SEED);
+function TutorLayout({ activeId, setActiveId, threads, lang, t }: LayoutProps) {
+  const initialMessages = useMemo<UIMessage[]>(() => getThread(activeId)?.messages ?? [], [activeId]);
   const [input, setInput] = useState("");
-  const [thinking, setThinking] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  const transport = useMemo(
+    () => new DefaultChatTransport({ api: "/api/chat", body: { lang } }),
+    [lang],
+  );
+
+  const { messages, sendMessage, status } = useChat({
+    id: activeId,
+    messages: initialMessages,
+    transport,
+    onFinish: ({ messages: msgs }) => upsertThread(activeId, msgs as UIMessage[]),
+  });
+
+  // Persist mid-stream too (covers user turns before the assistant finishes)
+  useEffect(() => {
+    if (messages.length === 0) return;
+    upsertThread(activeId, messages as UIMessage[]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [messages.length, activeId]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
-  }, [messages, thinking]);
+  }, [messages, status]);
+
+  const busy = status === "submitted" || status === "streaming";
 
   const send = (text: string) => {
     const trimmed = text.trim();
-    if (!trimmed) return;
-    const userMsg: Msg = { id: crypto.randomUUID(), role: "user", text: trimmed };
-    setMessages((m) => [...m, userMsg]);
+    if (!trimmed || busy) return;
+    void sendMessage({ text: trimmed });
     setInput("");
-    setThinking(true);
+  };
 
-    // Mock Socratic reply
-    setTimeout(() => {
-      const reply = generateSocraticReply(trimmed);
-      setMessages((m) => [...m, { id: crypto.randomUUID(), role: "tutor", ...reply }]);
-      setThinking(false);
-    }, 700);
+  const newThread = () => {
+    const th = createThread();
+    setActiveId(th.id);
+  };
+
+  const removeThread = (id: string) => {
+    deleteThread(id);
+    if (id === activeId) {
+      const remaining = threads.filter((x) => x.id !== id);
+      setActiveId(remaining[0]?.id ?? createThread().id);
+    }
   };
 
   return (
-    <div className="mx-auto flex h-[calc(100vh-3.5rem)] max-w-4xl flex-col px-4 py-6">
-      <div className="mb-4">
-        <p className="font-mono text-xs uppercase tracking-widest text-primary">AI Tutor</p>
-        <h1 className="mt-1 font-display text-2xl font-bold">Socratic guidance, on demand</h1>
-      </div>
+    <div className="mx-auto grid h-[calc(100vh-3.5rem)] max-w-6xl grid-cols-1 gap-4 px-4 py-4 md:grid-cols-[16rem_1fr]">
+      <aside className="hidden min-h-0 flex-col rounded-xl border border-border/60 bg-surface/40 md:flex">
+        <div className="flex items-center justify-between border-b border-border/60 p-3">
+          <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+            {t("tutor.history")}
+          </p>
+          <Button size="sm" variant="ghost" onClick={newThread} className="gap-1 px-2">
+            <MessageSquarePlus className="h-4 w-4" />
+          </Button>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto p-2">
+          {threads.length === 0 ? (
+            <p className="p-3 text-xs text-muted-foreground">{t("tutor.empty_history")}</p>
+          ) : (
+            <ul className="space-y-1">
+              {threads.map((th) => (
+                <li key={th.id} className="group flex items-center gap-1">
+                  <button
+                    onClick={() => setActiveId(th.id)}
+                    className={cn(
+                      "min-w-0 flex-1 truncate rounded-md px-2 py-2 text-start text-sm transition-colors",
+                      th.id === activeId
+                        ? "bg-primary/15 text-foreground ring-1 ring-primary/30"
+                        : "hover:bg-primary/5",
+                    )}
+                  >
+                    {th.title || t("tutor.new")}
+                  </button>
+                  <button
+                    onClick={() => removeThread(th.id)}
+                    aria-label={t("tutor.delete")}
+                    className="rounded-md p-1.5 text-muted-foreground opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </aside>
 
-      <Card className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
-          {messages.map((m) => (
-            <motion.div
-              key={m.id}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              className={cn("flex gap-3", m.role === "user" && "justify-end")}
-            >
-              {m.role === "tutor" && (
-                <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary/15 text-primary ring-1 ring-primary/30">
-                  <Sparkles className="h-4 w-4" />
-                </div>
-              )}
-              <div
-                className={cn(
-                  "max-w-[80%] rounded-2xl px-4 py-3 text-sm leading-relaxed",
-                  m.role === "user"
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-surface/70 ring-1 ring-border/60",
-                )}
+      <Card className="flex min-h-0 flex-col overflow-hidden">
+        <div className="flex items-center justify-between border-b border-border/60 p-3">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-widest text-primary">{t("tutor.title")}</p>
+            <p className="text-sm text-muted-foreground">{t("tutor.subtitle")}</p>
+          </div>
+          <Button size="sm" variant="outline" onClick={newThread} className="gap-1 md:hidden">
+            <MessageSquarePlus className="h-4 w-4" />
+            {t("tutor.new")}
+          </Button>
+        </div>
+
+        <div ref={scrollRef} className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
+          {messages.map((m) => {
+            const text = m.parts
+              .map((p) => (p.type === "text" ? p.text : ""))
+              .join("");
+            return (
+              <motion.div
+                key={m.id}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                className={cn("flex gap-3", m.role === "user" && "justify-end")}
               >
-                <p className="whitespace-pre-wrap">{m.text}</p>
-                {m.tex && (
-                  <div className="mt-2">
-                    <MathInline tex={m.tex} />
+                {m.role !== "user" && (
+                  <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary/15 text-primary ring-1 ring-primary/30">
+                    <Sparkles className="h-4 w-4" />
                   </div>
                 )}
-              </div>
-            </motion.div>
-          ))}
-          {thinking && (
+                <div
+                  className={cn(
+                    "max-w-[80%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-relaxed",
+                    m.role === "user"
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-surface/70 ring-1 ring-border/60",
+                  )}
+                >
+                  {text}
+                </div>
+              </motion.div>
+            );
+          })}
+          {busy && (
             <div className="flex gap-3">
               <div className="grid h-8 w-8 place-items-center rounded-lg bg-primary/15 text-primary ring-1 ring-primary/30">
                 <Sparkles className="h-4 w-4 animate-pulse" />
@@ -116,87 +201,25 @@ export function TutorPage() {
           )}
         </div>
 
-        {messages.length <= 1 && (
-          <div className="border-t border-border/60 p-4">
-            <p className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">Try asking</p>
-            <div className="flex flex-wrap gap-2">
-              {SUGGESTIONS.map((s) => (
-                <button
-                  key={s}
-                  onClick={() => send(s)}
-                  className="rounded-full border border-border bg-surface/60 px-3 py-1.5 text-xs transition-colors hover:border-primary/50 hover:bg-primary/10"
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
         <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            send(input);
-          }}
+          onSubmit={(e) => { e.preventDefault(); send(input); }}
           className="flex items-end gap-2 border-t border-border/60 p-3"
         >
           <Textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                send(input);
-              }
+              if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); }
             }}
-            placeholder="Ask a question, paste a problem, or type LaTeX…"
+            placeholder={t("tutor.placeholder")}
             rows={1}
-            className="min-h-[44px] resize-none font-mono text-sm"
+            className="min-h-[44px] resize-none text-sm"
           />
-          <Button type="submit" size="icon" disabled={!input.trim() || thinking}>
+          <Button type="submit" size="icon" disabled={!input.trim() || busy} aria-label={t("tutor.send")}>
             <Send className="h-4 w-4" />
           </Button>
         </form>
       </Card>
-
-      <p className="mt-3 text-center text-xs text-muted-foreground">
-        This tutor is running in demo mode — connect Lovable Cloud + AI Gateway to make it live.
-      </p>
     </div>
   );
-}
-
-function generateSocraticReply(input: string): { text: string; tex?: string } {
-  const s = input.toLowerCase();
-  if (/quadratic|x\^?2/.test(s)) {
-    return {
-      text:
-        "Great — let's build it together. For any equation of the form ax² + bx + c = 0, what happens when we complete the square? Try it and I'll steer.",
-      tex: "x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}",
-    };
-  }
-  if (/pythagor|hypoten|right triangle/.test(s)) {
-    return {
-      text:
-        "Instead of the answer, a question: if you drew squares on each of the three sides, what would you notice about their areas?",
-      tex: "a^2 + b^2 = c^2",
-    };
-  }
-  if (/limit|approach/.test(s)) {
-    return {
-      text:
-        "A limit is what a function 'aims for' as its input gets arbitrarily close to some value — even if it never quite arrives. Pick any f(x) you know; where do you think it's heading as x → 0?",
-      tex: "\\lim_{x \\to a} f(x) = L",
-    };
-  }
-  if (/\d/.test(s)) {
-    return {
-      text:
-        "Nice problem. Before we compute anything, tell me — what operation would isolate the unknown on one side? Start there and share your first step.",
-    };
-  }
-  return {
-    text:
-      "Tell me what you already tried, and where you got stuck. The more I know about your thinking, the better I can guide it.",
-  };
 }

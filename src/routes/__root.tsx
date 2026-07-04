@@ -15,6 +15,7 @@ import { AuthProvider } from "../lib/auth";
 import { ThemeProvider } from "../lib/theme";
 import { LanguageProvider } from "../lib/i18n";
 import { Toaster } from "../components/ui/sonner";
+import { AppBackground } from "../components/app-background";
 
 
 
@@ -141,6 +142,7 @@ function RootComponent() {
       <ThemeProvider>
         <LanguageProvider>
           <AuthProvider>
+            <AppBackground />
             <Outlet />
             <Toaster />
           </AuthProvider>

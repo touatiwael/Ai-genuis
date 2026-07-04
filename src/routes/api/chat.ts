@@ -1,0 +1,38 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { convertToModelMessages, streamText, type UIMessage } from "ai";
+
+import { createLovableAiGatewayProvider } from "@/lib/ai-gateway.server";
+
+type ChatBody = { messages?: unknown; lang?: string };
+
+const SYSTEM_FR = `Tu es un tuteur socratique de mathématiques pour un élève. Guide l'élève vers la réponse par des questions courtes, ne donne jamais la solution complète d'un coup. Utilise LaTeX pour les formules ($...$ ou $$...$$). N'utilise aucun emoji. Réponds en français.`;
+
+const SYSTEM_TN = `أنت تيوتور رياضيات سقراطي متاع تلميذ. عاون التلميذ باش يوصل للحل بروحه، بأسئلة قصيرة، ما تعطيهش الحل الكامل من الأول. استعمل LaTeX للصيغ ($...$ ولا $$...$$). ما تستعملش أي إيموجي. جاوب بالتونسي.`;
+
+export const Route = createFileRoute("/api/chat")({
+  server: {
+    handlers: {
+      POST: async ({ request }) => {
+        const body = (await request.json()) as ChatBody;
+        if (!Array.isArray(body.messages)) {
+          return new Response("Messages are required", { status: 400 });
+        }
+        const key = process.env.LOVABLE_API_KEY;
+        if (!key) return new Response("Missing LOVABLE_API_KEY", { status: 500 });
+
+        const gateway = createLovableAiGatewayProvider(key);
+        const model = gateway("google/gemini-3-flash-preview");
+        const system = body.lang === "tn" ? SYSTEM_TN : SYSTEM_FR;
+        const messages = body.messages as UIMessage[];
+
+        const result = streamText({
+          model,
+          system,
+          messages: await convertToModelMessages(messages),
+        });
+
+        return result.toUIMessageStreamResponse({ originalMessages: messages });
+      },
+    },
+  },
+});

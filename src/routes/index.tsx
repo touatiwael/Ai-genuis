@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PrefsToggle } from "@/components/prefs-toggle";
 import { HERO_TITLE2_VARIANTS, useI18n } from "@/lib/i18n";
-import mathDoodles from "@/assets/math-doodles.png";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -44,41 +44,7 @@ function Landing() {
 
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-background text-foreground">
-      <style>{`
-        .hero-vignette {
-          --vignette-center: 92%;
-          --vignette-mid: 75%;
-          --vignette-fade: 45%;
-          --vignette-edge: 80%;
-        }
-        @media (min-width: 640px) {
-          .hero-vignette {
-            --vignette-center: 88%;
-            --vignette-mid: 70%;
-            --vignette-fade: 40%;
-            --vignette-edge: 75%;
-          }
-        }
-        @media (min-width: 1024px) {
-          .hero-vignette {
-            --vignette-center: 80%;
-            --vignette-mid: 55%;
-            --vignette-fade: 25%;
-            --vignette-edge: 55%;
-          }
-        }
-      `}</style>
-      {/* Ambient background - chalk math doodles */}
-      <div
-        className="pointer-events-none absolute inset-0 bg-repeat opacity-[0.28] invert dark:invert-0 dark:opacity-[0.14] sm:opacity-[0.32] dark:sm:opacity-[0.16] lg:opacity-[0.38] dark:lg:opacity-[0.2]"
-        style={{ backgroundImage: `url(${mathDoodles})`, backgroundSize: "720px 405px" }}
-      />
-      {/* Readability overlay: radial vignette focusing hero + edge fades */}
-      <div className="hero-vignette pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,color-mix(in_oklab,var(--background)_var(--vignette-center),transparent)_0%,color-mix(in_oklab,var(--background)_var(--vignette-mid),transparent)_35%,color-mix(in_oklab,var(--background)_var(--vignette-fade),transparent)_65%,color-mix(in_oklab,var(--background)_var(--vignette-edge),transparent)_100%)]" />
-      <div className="pointer-events-none absolute -left-40 top-1/4 h-96 w-96 rounded-full bg-primary/25 blur-3xl" />
-      <div className="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-gold/10 blur-3xl" />
-
+    <div className="relative min-h-screen text-foreground">
       {/* Top bar */}
       <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-6">
         <Link to="/" className="flex items-center gap-2">
@@ -92,6 +58,9 @@ function Landing() {
 
       {/* Centered hero */}
       <main className="relative z-10 mx-auto flex min-h-[calc(100vh-120px)] w-full max-w-3xl flex-col items-center justify-center px-6 text-center">
+        <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium uppercase tracking-widest text-primary">
+          {t("hero.students_only")}
+        </span>
         <motion.h1
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}

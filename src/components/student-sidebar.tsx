@@ -1,6 +1,15 @@
-import { Link, useRouterState } from "@tanstack/react-router";
-import { BookOpen, Dumbbell, LayoutDashboard, LineChart, Sparkles } from "lucide-react";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { BookOpen, Dumbbell, LayoutDashboard, LineChart, LogOut, Settings, Sparkles, UserRound } from "lucide-react";
 
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Sidebar,
   SidebarContent,
@@ -14,45 +23,60 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-
-const items = [
-  { title: "Overview", url: "/student", icon: LayoutDashboard },
-  { title: "Lessons", url: "/student/lessons", icon: BookOpen },
-  { title: "Practice", url: "/student/practice", icon: Dumbbell },
-  { title: "AI Tutor", url: "/student/tutor", icon: Sparkles },
-  { title: "Progress", url: "/student/progress", icon: LineChart },
-];
+import { useAuth } from "@/lib/auth";
+import { useI18n } from "@/lib/i18n";
+import { useProfile } from "@/lib/student-profile";
 
 export function StudentSidebar() {
   const { state } = useSidebar();
+  const { t } = useI18n();
+  const { user, signOut } = useAuth();
+  const profile = useProfile();
+  const navigate = useNavigate();
   const collapsed = state === "collapsed";
   const currentPath = useRouterState({ select: (r) => r.location.pathname });
   const isActive = (path: string) =>
     path === "/student" ? currentPath === "/student" : currentPath.startsWith(path);
 
+  const items = [
+    { title: t("sidebar.overview"), url: "/student", icon: LayoutDashboard },
+    { title: t("sidebar.lessons"), url: "/student/lessons", icon: BookOpen },
+    { title: t("sidebar.practice"), url: "/student/practice", icon: Dumbbell },
+    { title: t("sidebar.tutor"), url: "/student/tutor", icon: Sparkles },
+    { title: t("sidebar.progress"), url: "/student/progress", icon: LineChart },
+  ];
+
+  const displayName = user?.displayName ?? "Learner";
+  const initials = displayName.slice(0, 2).toUpperCase();
+
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="border-b border-sidebar-border/60">
-        <Link to="/student" className="flex items-center gap-2 px-2 py-1.5">
-          <div className="grid h-8 w-8 place-items-center rounded-lg bg-primary shadow-glow">
-            <span className="font-display text-sm font-bold text-primary-foreground">∑</span>
+        <Link to="/student" className="flex items-center gap-2 px-2 py-2">
+          <div className="grid h-10 w-10 place-items-center rounded-lg bg-primary shadow-glow">
+            <span className="font-display text-base font-bold text-primary-foreground">∑</span>
           </div>
           {!collapsed && (
-            <span className="font-display text-base font-semibold tracking-tight">MathGenius</span>
+            <span className="font-display text-lg font-semibold tracking-tight">MathGenius</span>
           )}
         </Link>
       </SidebarHeader>
 
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Learn</SidebarGroupLabel>
+          <SidebarGroupLabel>{t("sidebar.learn")}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {items.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild isActive={isActive(item.url)} tooltip={item.title}>
-                    <Link to={item.url} className="flex items-center gap-2">
-                      <item.icon className="h-4 w-4" />
+                <SidebarMenuItem key={item.url}>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={isActive(item.url)}
+                    tooltip={item.title}
+                    size="lg"
+                  >
+                    <Link to={item.url} className="flex items-center gap-3 text-base">
+                      <item.icon className="!h-5 !w-5" />
                       {!collapsed && <span>{item.title}</span>}
                     </Link>
                   </SidebarMenuButton>
@@ -63,13 +87,57 @@ export function StudentSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-sidebar-border/60">
-        {!collapsed && (
-          <div className="rounded-lg bg-primary/10 p-3 text-xs ring-1 ring-primary/20">
-            <p className="font-display font-semibold text-primary">Keep the streak</p>
-            <p className="mt-1 text-muted-foreground">15 min today keeps momentum going.</p>
-          </div>
-        )}
+      <SidebarFooter className="border-t border-sidebar-border/60 p-2">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              className="flex w-full items-center gap-3 rounded-lg p-2 text-start transition-colors hover:bg-sidebar-accent"
+              aria-label={t("user.profile")}
+            >
+              <Avatar className="h-10 w-10 ring-2 ring-primary/30">
+                {profile.avatarDataUrl ? (
+                  <AvatarImage src={profile.avatarDataUrl} alt={displayName} />
+                ) : null}
+                <AvatarFallback className="bg-primary/15 text-primary">{initials}</AvatarFallback>
+              </Avatar>
+              {!collapsed && (
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold">{displayName}</p>
+                  <p className="truncate text-xs text-muted-foreground">{user?.email}</p>
+                </div>
+              )}
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" side="top" className="w-56">
+            <DropdownMenuLabel className="truncate">{displayName}</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onClick={() => navigate({ to: "/student/profile" })}
+              className="cursor-pointer gap-2 transition-colors hover:bg-primary/10 focus:bg-primary/10"
+            >
+              <UserRound className="h-4 w-4" />
+              {t("user.profile")}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => navigate({ to: "/student/settings" })}
+              className="cursor-pointer gap-2 transition-colors hover:bg-primary/10 focus:bg-primary/10"
+            >
+              <Settings className="h-4 w-4" />
+              {t("user.settings")}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onClick={() => {
+                signOut();
+                navigate({ to: "/" });
+              }}
+              className="cursor-pointer gap-2 text-destructive transition-colors hover:bg-destructive/10 focus:bg-destructive/10"
+            >
+              <LogOut className="h-4 w-4" />
+              {t("user.signout")}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </SidebarFooter>
     </Sidebar>
   );

@@ -119,26 +119,26 @@ function Landing() {
           >
             <Badge variant="secondary" className="mb-6 w-fit gap-2 border border-primary/30 bg-primary/10 text-foreground">
               <Sparkles className="h-3.5 w-3.5 text-gold" />
-              Socratic AI, built for math
+              {t("hero.badge")}
             </Badge>
             <h1 className="font-display text-5xl font-bold leading-[1.05] md:text-6xl">
-              Master math like a{" "}
-              <span className="text-gradient-electric">mathematician thinks.</span>
+              {t("hero.title1")}{" "}
+              <span className="text-gradient-electric">{t("hero.title2")}</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg text-muted-foreground">
-              MathGenius AI guides students to the answer instead of handing it over. Live LaTeX, gamified streaks,
-              and classroom analytics — all under one deep-space dashboard.
+              {t("hero.subtitle")}
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Button asChild size="lg" className="gap-2 shadow-glow">
                 <Link to="/signup">
-                  Start learning free <ArrowRight className="h-4 w-4" />
+                  {t("hero.cta.primary")} <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline">
-                <Link to="/signin">I already have an account</Link>
+                <Link to="/signin">{t("hero.cta.secondary")}</Link>
               </Button>
             </div>
+
             <p className="mt-5 font-mono text-xs text-muted-foreground">
               e^{"{iπ}"} + 1 = 0 &nbsp;·&nbsp; ∫₀^∞ e^{"{-x²}"} dx = √π/2
             </p>

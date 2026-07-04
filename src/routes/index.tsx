@@ -57,7 +57,7 @@ function Landing() {
       `}</style>
       {/* Ambient background - chalk math doodles */}
       <div
-        className="pointer-events-none absolute inset-0 bg-repeat opacity-[0.05] invert dark:opacity-[0.09] sm:opacity-[0.07] dark:sm:opacity-[0.13] lg:opacity-[0.09] dark:lg:opacity-[0.17]"
+        className="pointer-events-none absolute inset-0 bg-repeat opacity-[0.05] invert dark:invert-0 dark:opacity-[0.09] sm:opacity-[0.07] dark:sm:opacity-[0.13] lg:opacity-[0.09] dark:lg:opacity-[0.17]"
         style={{ backgroundImage: `url(${mathDoodles})`, backgroundSize: "480px 480px" }}
       />
       {/* Readability overlay: radial vignette focusing hero + edge fades */}

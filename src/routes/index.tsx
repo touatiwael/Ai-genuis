@@ -7,6 +7,8 @@ import heroImage from "@/assets/hero-math.jpg";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { PrefsToggle } from "@/components/prefs-toggle";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -75,6 +77,7 @@ const testimonials = [
 ];
 
 function Landing() {
+  const { t } = useI18n();
   return (
     <div className="min-h-screen">
       {/* Nav */}
@@ -82,25 +85,27 @@ function Landing() {
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
           <Link to="/" className="flex items-center gap-2">
             <div className="grid h-8 w-8 place-items-center rounded-lg bg-primary shadow-glow">
-              <span className="font-display text-sm font-bold">∑</span>
+              <span className="font-display text-sm font-bold text-primary-foreground">∑</span>
             </div>
             <span className="font-display text-lg font-semibold tracking-tight">MathGenius AI</span>
           </Link>
           <nav className="hidden items-center gap-8 text-sm text-muted-foreground md:flex">
-            <a href="#how" className="transition hover:text-foreground">How it works</a>
-            <a href="#analytics" className="transition hover:text-foreground">Analytics</a>
-            <a href="#voices" className="transition hover:text-foreground">Voices</a>
+            <a href="#how" className="transition hover:text-foreground">{t("nav.how")}</a>
+            <a href="#analytics" className="transition hover:text-foreground">{t("nav.analytics")}</a>
+            <a href="#voices" className="transition hover:text-foreground">{t("nav.voices")}</a>
           </nav>
           <div className="flex items-center gap-2">
+            <PrefsToggle />
             <Button asChild variant="ghost">
-              <Link to="/signin">Sign in</Link>
+              <Link to="/signin">{t("nav.signin")}</Link>
             </Button>
             <Button asChild>
-              <Link to="/signup">Get started</Link>
+              <Link to="/signup">{t("nav.getStarted")}</Link>
             </Button>
           </div>
         </div>
       </header>
+
 
       {/* Hero */}
       <section className="relative overflow-hidden">

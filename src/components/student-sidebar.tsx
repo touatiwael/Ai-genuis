@@ -78,8 +78,11 @@ export function StudentSidebar() {
                     tooltip={item.title}
                     size="lg"
                   >
-                    <Link to={item.url} className="flex items-center gap-3 text-base">
-                      <item.icon className="!h-5 !w-5" />
+                    <Link
+                      to={item.url}
+                      className={`flex items-center gap-3 text-base ${collapsed ? "justify-center" : ""}`}
+                    >
+                      <item.icon className="!h-5 !w-5 shrink-0" />
                       {!collapsed && <span>{item.title}</span>}
                     </Link>
                   </SidebarMenuButton>

@@ -36,8 +36,8 @@ function Landing() {
         className="pointer-events-none absolute inset-0 bg-repeat opacity-[0.08] invert dark:invert-0 dark:opacity-[0.14]"
         style={{ backgroundImage: `url(${mathDoodles})`, backgroundSize: "560px 560px" }}
       />
-      {/* Readability overlay: radial vignette focusing hero + top/bottom fades */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,hsl(var(--background)/0.85)_0%,hsl(var(--background)/0.55)_35%,hsl(var(--background)/0.2)_70%,hsl(var(--background)/0.5)_100%)]" />
+      {/* Readability overlay: radial vignette focusing hero + edge fades */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,color-mix(in_oklab,var(--background)_82%,transparent)_0%,color-mix(in_oklab,var(--background)_55%,transparent)_35%,color-mix(in_oklab,var(--background)_25%,transparent)_65%,color-mix(in_oklab,var(--background)_55%,transparent)_100%)]" />
       <div className="pointer-events-none absolute -left-40 top-1/4 h-96 w-96 rounded-full bg-primary/25 blur-3xl" />
       <div className="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-gold/10 blur-3xl" />
 

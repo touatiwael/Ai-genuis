@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { PrefsToggle } from "@/components/prefs-toggle";
-import { useI18n } from "@/lib/i18n";
+import { HERO_TITLE2_VARIANTS, useI18n } from "@/lib/i18n";
 import mathDoodles from "@/assets/math-doodles.png";
 
 export const Route = createFileRoute("/")({
@@ -27,7 +28,20 @@ export const Route = createFileRoute("/")({
 });
 
 function Landing() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const variants = HERO_TITLE2_VARIANTS[lang];
+  const [wordIndex, setWordIndex] = useState(0);
+
+  useEffect(() => {
+    setWordIndex(0);
+    if (variants.length <= 1) return;
+    const id = window.setInterval(() => {
+      setWordIndex((i) => (i + 1) % variants.length);
+    }, 2200);
+    return () => window.clearInterval(id);
+  }, [variants]);
+
+
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-background text-foreground">
@@ -84,7 +98,22 @@ function Landing() {
           transition={{ duration: 0.5, ease: "easeOut" }}
           className="font-display text-4xl font-bold leading-tight tracking-tight sm:text-6xl"
         >
-          {t("hero.title1")} <span className="text-gradient-electric">{t("hero.title2")}</span>
+          {t("hero.title1")}{" "}
+          <span className="relative inline-block align-baseline">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={variants[wordIndex]}
+                initial={{ opacity: 0, y: "0.5em", rotateX: -60 }}
+                animate={{ opacity: 1, y: 0, rotateX: 0 }}
+                exit={{ opacity: 0, y: "-0.5em", rotateX: 60 }}
+                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                className="text-gradient-electric inline-block"
+                style={{ transformOrigin: "50% 50%" }}
+              >
+                {variants[wordIndex]}
+              </motion.span>
+            </AnimatePresence>
+          </span>
         </motion.h1>
 
         <motion.p

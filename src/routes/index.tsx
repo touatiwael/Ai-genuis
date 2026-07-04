@@ -7,6 +7,8 @@ import heroImage from "@/assets/hero-math.jpg";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { PrefsToggle } from "@/components/prefs-toggle";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -75,6 +77,7 @@ const testimonials = [
 ];
 
 function Landing() {
+  const { t } = useI18n();
   return (
     <div className="min-h-screen">
       {/* Nav */}
@@ -82,25 +85,27 @@ function Landing() {
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
           <Link to="/" className="flex items-center gap-2">
             <div className="grid h-8 w-8 place-items-center rounded-lg bg-primary shadow-glow">
-              <span className="font-display text-sm font-bold">∑</span>
+              <span className="font-display text-sm font-bold text-primary-foreground">∑</span>
             </div>
             <span className="font-display text-lg font-semibold tracking-tight">MathGenius AI</span>
           </Link>
           <nav className="hidden items-center gap-8 text-sm text-muted-foreground md:flex">
-            <a href="#how" className="transition hover:text-foreground">How it works</a>
-            <a href="#analytics" className="transition hover:text-foreground">Analytics</a>
-            <a href="#voices" className="transition hover:text-foreground">Voices</a>
+            <a href="#how" className="transition hover:text-foreground">{t("nav.how")}</a>
+            <a href="#analytics" className="transition hover:text-foreground">{t("nav.analytics")}</a>
+            <a href="#voices" className="transition hover:text-foreground">{t("nav.voices")}</a>
           </nav>
           <div className="flex items-center gap-2">
+            <PrefsToggle />
             <Button asChild variant="ghost">
-              <Link to="/signin">Sign in</Link>
+              <Link to="/signin">{t("nav.signin")}</Link>
             </Button>
             <Button asChild>
-              <Link to="/signup">Get started</Link>
+              <Link to="/signup">{t("nav.getStarted")}</Link>
             </Button>
           </div>
         </div>
       </header>
+
 
       {/* Hero */}
       <section className="relative overflow-hidden">
@@ -114,26 +119,26 @@ function Landing() {
           >
             <Badge variant="secondary" className="mb-6 w-fit gap-2 border border-primary/30 bg-primary/10 text-foreground">
               <Sparkles className="h-3.5 w-3.5 text-gold" />
-              Socratic AI, built for math
+              {t("hero.badge")}
             </Badge>
             <h1 className="font-display text-5xl font-bold leading-[1.05] md:text-6xl">
-              Master math like a{" "}
-              <span className="text-gradient-electric">mathematician thinks.</span>
+              {t("hero.title1")}{" "}
+              <span className="text-gradient-electric">{t("hero.title2")}</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg text-muted-foreground">
-              MathGenius AI guides students to the answer instead of handing it over. Live LaTeX, gamified streaks,
-              and classroom analytics — all under one deep-space dashboard.
+              {t("hero.subtitle")}
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Button asChild size="lg" className="gap-2 shadow-glow">
                 <Link to="/signup">
-                  Start learning free <ArrowRight className="h-4 w-4" />
+                  {t("hero.cta.primary")} <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline">
-                <Link to="/signin">I already have an account</Link>
+                <Link to="/signin">{t("hero.cta.secondary")}</Link>
               </Button>
             </div>
+
             <p className="mt-5 font-mono text-xs text-muted-foreground">
               e^{"{iπ}"} + 1 = 0 &nbsp;·&nbsp; ∫₀^∞ e^{"{-x²}"} dx = √π/2
             </p>

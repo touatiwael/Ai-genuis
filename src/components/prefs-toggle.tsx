@@ -1,4 +1,4 @@
-import { Moon, Sun, Languages, Check } from "lucide-react";
+import { Languages, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -8,7 +8,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useTheme } from "@/lib/theme";
+import { ThemeSwitch } from "@/components/theme-switch";
 import { LANGUAGES, useI18n, type Lang } from "@/lib/i18n";
 
 export function ThemeToggle() {

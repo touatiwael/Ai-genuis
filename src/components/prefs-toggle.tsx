@@ -1,4 +1,4 @@
-import { Languages, Check } from "lucide-react";
+import { Moon, Sun, Languages, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -8,9 +8,25 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ThemeSwitch } from "@/components/theme-switch";
+import { useTheme } from "@/lib/theme";
 import { LANGUAGES, useI18n, type Lang } from "@/lib/i18n";
 
+export function ThemeToggle() {
+  const { theme, toggle } = useTheme();
+  const { t } = useI18n();
+  const isDark = theme === "dark";
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      onClick={toggle}
+      aria-label={isDark ? t("theme.light") : t("theme.dark")}
+      title={isDark ? t("theme.light") : t("theme.dark")}
+    >
+      {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+    </Button>
+  );
+}
 
 export function LanguageToggle() {
   const { lang, setLang, t } = useI18n();
@@ -48,11 +64,7 @@ export function PrefsToggle() {
   return (
     <div className="flex items-center gap-1">
       <LanguageToggle />
-      <div className="w-[70px] origin-left overflow-visible sm:w-[80px] md:w-[96px] lg:w-[128px]">
-        <div className="origin-left scale-[0.55] sm:scale-[0.63] md:scale-[0.75] lg:scale-100">
-          <ThemeSwitch />
-        </div>
-      </div>
+      <ThemeToggle />
     </div>
   );
 }

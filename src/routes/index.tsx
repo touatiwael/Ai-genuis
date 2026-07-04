@@ -33,25 +33,25 @@ function Landing() {
     <div className="relative min-h-screen overflow-hidden bg-background text-foreground">
       <style>{`
         .hero-vignette {
-          --vignette-center: 90%;
-          --vignette-mid: 70%;
-          --vignette-fade: 40%;
-          --vignette-edge: 75%;
+          --vignette-center: 92%;
+          --vignette-mid: 75%;
+          --vignette-fade: 45%;
+          --vignette-edge: 80%;
         }
         @media (min-width: 640px) {
           .hero-vignette {
-            --vignette-center: 84%;
-            --vignette-mid: 60%;
-            --vignette-fade: 28%;
-            --vignette-edge: 60%;
+            --vignette-center: 88%;
+            --vignette-mid: 70%;
+            --vignette-fade: 40%;
+            --vignette-edge: 75%;
           }
         }
         @media (min-width: 1024px) {
           .hero-vignette {
-            --vignette-center: 78%;
-            --vignette-mid: 50%;
-            --vignette-fade: 18%;
-            --vignette-edge: 50%;
+            --vignette-center: 80%;
+            --vignette-mid: 55%;
+            --vignette-fade: 25%;
+            --vignette-edge: 55%;
           }
         }
       `}</style>

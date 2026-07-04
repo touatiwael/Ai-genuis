@@ -24,7 +24,9 @@ import { Route as TeacherClassesRouteImport } from './routes/teacher.classes'
 import { Route as TeacherAssignmentsRouteImport } from './routes/teacher.assignments'
 import { Route as TeacherAnalyticsRouteImport } from './routes/teacher.analytics'
 import { Route as StudentTutorRouteImport } from './routes/student.tutor'
+import { Route as StudentSettingsRouteImport } from './routes/student.settings'
 import { Route as StudentProgressRouteImport } from './routes/student.progress'
+import { Route as StudentProfileRouteImport } from './routes/student.profile'
 import { Route as StudentPracticeRouteImport } from './routes/student.practice'
 import { Route as StudentLessonsRouteImport } from './routes/student.lessons'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
@@ -107,9 +109,19 @@ const StudentTutorRoute = StudentTutorRouteImport.update({
   path: '/tutor',
   getParentRoute: () => StudentRoute,
 } as any)
+const StudentSettingsRoute = StudentSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => StudentRoute,
+} as any)
 const StudentProgressRoute = StudentProgressRouteImport.update({
   id: '/progress',
   path: '/progress',
+  getParentRoute: () => StudentRoute,
+} as any)
+const StudentProfileRoute = StudentProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
   getParentRoute: () => StudentRoute,
 } as any)
 const StudentPracticeRoute = StudentPracticeRouteImport.update({
@@ -158,7 +170,9 @@ export interface FileRoutesByFullPath {
   '/api/chat': typeof ApiChatRoute
   '/student/lessons': typeof StudentLessonsRoute
   '/student/practice': typeof StudentPracticeRoute
+  '/student/profile': typeof StudentProfileRoute
   '/student/progress': typeof StudentProgressRoute
+  '/student/settings': typeof StudentSettingsRoute
   '/student/tutor': typeof StudentTutorRoute
   '/teacher/analytics': typeof TeacherAnalyticsRoute
   '/teacher/assignments': typeof TeacherAssignmentsRoute
@@ -179,7 +193,9 @@ export interface FileRoutesByTo {
   '/api/chat': typeof ApiChatRoute
   '/student/lessons': typeof StudentLessonsRoute
   '/student/practice': typeof StudentPracticeRoute
+  '/student/profile': typeof StudentProfileRoute
   '/student/progress': typeof StudentProgressRoute
+  '/student/settings': typeof StudentSettingsRoute
   '/student/tutor': typeof StudentTutorRoute
   '/teacher/analytics': typeof TeacherAnalyticsRoute
   '/teacher/assignments': typeof TeacherAssignmentsRoute
@@ -204,7 +220,9 @@ export interface FileRoutesById {
   '/api/chat': typeof ApiChatRoute
   '/student/lessons': typeof StudentLessonsRoute
   '/student/practice': typeof StudentPracticeRoute
+  '/student/profile': typeof StudentProfileRoute
   '/student/progress': typeof StudentProgressRoute
+  '/student/settings': typeof StudentSettingsRoute
   '/student/tutor': typeof StudentTutorRoute
   '/teacher/analytics': typeof TeacherAnalyticsRoute
   '/teacher/assignments': typeof TeacherAssignmentsRoute
@@ -230,7 +248,9 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/student/lessons'
     | '/student/practice'
+    | '/student/profile'
     | '/student/progress'
+    | '/student/settings'
     | '/student/tutor'
     | '/teacher/analytics'
     | '/teacher/assignments'
@@ -251,7 +271,9 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/student/lessons'
     | '/student/practice'
+    | '/student/profile'
     | '/student/progress'
+    | '/student/settings'
     | '/student/tutor'
     | '/teacher/analytics'
     | '/teacher/assignments'
@@ -275,7 +297,9 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/student/lessons'
     | '/student/practice'
+    | '/student/profile'
     | '/student/progress'
+    | '/student/settings'
     | '/student/tutor'
     | '/teacher/analytics'
     | '/teacher/assignments'
@@ -404,11 +428,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudentTutorRouteImport
       parentRoute: typeof StudentRoute
     }
+    '/student/settings': {
+      id: '/student/settings'
+      path: '/settings'
+      fullPath: '/student/settings'
+      preLoaderRoute: typeof StudentSettingsRouteImport
+      parentRoute: typeof StudentRoute
+    }
     '/student/progress': {
       id: '/student/progress'
       path: '/progress'
       fullPath: '/student/progress'
       preLoaderRoute: typeof StudentProgressRouteImport
+      parentRoute: typeof StudentRoute
+    }
+    '/student/profile': {
+      id: '/student/profile'
+      path: '/profile'
+      fullPath: '/student/profile'
+      preLoaderRoute: typeof StudentProfileRouteImport
       parentRoute: typeof StudentRoute
     }
     '/student/practice': {
@@ -475,7 +513,9 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 interface StudentRouteChildren {
   StudentLessonsRoute: typeof StudentLessonsRoute
   StudentPracticeRoute: typeof StudentPracticeRoute
+  StudentProfileRoute: typeof StudentProfileRoute
   StudentProgressRoute: typeof StudentProgressRoute
+  StudentSettingsRoute: typeof StudentSettingsRoute
   StudentTutorRoute: typeof StudentTutorRoute
   StudentIndexRoute: typeof StudentIndexRoute
 }
@@ -483,7 +523,9 @@ interface StudentRouteChildren {
 const StudentRouteChildren: StudentRouteChildren = {
   StudentLessonsRoute: StudentLessonsRoute,
   StudentPracticeRoute: StudentPracticeRoute,
+  StudentProfileRoute: StudentProfileRoute,
   StudentProgressRoute: StudentProgressRoute,
+  StudentSettingsRoute: StudentSettingsRoute,
   StudentTutorRoute: StudentTutorRoute,
   StudentIndexRoute: StudentIndexRoute,
 }

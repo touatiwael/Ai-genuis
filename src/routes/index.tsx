@@ -1,14 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion, useInView } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Sparkles, Brain, LineChart, Trophy, GraduationCap, Users } from "lucide-react";
+import { ArrowRight, Sparkles, Brain, LineChart, Trophy, GraduationCap, Users, Check, Zap, ShieldCheck, Infinity as InfinityIcon, Languages, BookOpen } from "lucide-react";
 
 import heroImage from "@/assets/hero-math.jpg";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { PrefsToggle } from "@/components/prefs-toggle";
 import { useI18n } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -74,6 +76,72 @@ const testimonials = [
   { name: "Ada, Grade 11", quote: "It never gives me the answer — and somehow I finally get it." },
   { name: "Mr. Okafor, Teacher", quote: "I can see exactly which topic each student is stuck on. It changed how I plan lessons." },
   { name: "Priya, Grade 9", quote: "I actually look forward to my streak. First time math has felt like a game to me." },
+];
+
+const features = [
+  { icon: Zap, title: "Adaptive practice", body: "Problems retune to each student's edge — never too easy, never a wall." },
+  { icon: BookOpen, title: "Curriculum-aligned", body: "Common Core, IB, and Cambridge tracks out of the box, plus custom units." },
+  { icon: Languages, title: "Four languages", body: "English, French, Arabic, and Tunisian with full RTL — swap mid-lesson." },
+  { icon: Trophy, title: "Streaks & XP", body: "Gamified progress that rewards showing up, not just being fast." },
+  { icon: ShieldCheck, title: "Teacher-safe", body: "COPPA/FERPA-ready, human moderation on flagged content, audit trails." },
+  { icon: InfinityIcon, title: "Unlimited attempts", body: "Every quiz is a rehearsal — the tutor walks students back through misses." },
+];
+
+const pricing = [
+  {
+    name: "Student",
+    price: "Free",
+    tag: "forever",
+    blurb: "For learners who want to master math on their own.",
+    features: ["Socratic AI tutor", "Adaptive practice sets", "Streaks & XP", "1 device"],
+    cta: "Start learning",
+    highlight: false,
+  },
+  {
+    name: "Classroom",
+    price: "$8",
+    tag: "/student/mo",
+    blurb: "For teachers running a full class or grade level.",
+    features: ["Everything in Student", "Class heatmap analytics", "Assignments & grade book", "Roster + SSO", "Priority support"],
+    cta: "Start free 30-day trial",
+    highlight: true,
+  },
+  {
+    name: "District",
+    price: "Custom",
+    tag: "annual",
+    blurb: "For schools and districts rolling out at scale.",
+    features: ["Everything in Classroom", "Admin & compliance suite", "SAML SSO + provisioning", "Dedicated success manager", "Custom curriculum"],
+    cta: "Talk to sales",
+    highlight: false,
+  },
+];
+
+const faqs = [
+  {
+    q: "How is this different from a general-purpose AI chatbot?",
+    a: "MathGenius never hands over the answer. It uses a Socratic loop, tuned on classroom transcripts, to walk students to the concept — and every step renders in real LaTeX so the math is legible, not paraphrased.",
+  },
+  {
+    q: "Which curricula does it support?",
+    a: "Common Core (US), International Baccalaureate, Cambridge IGCSE/A-Level, and French Baccalauréat by default. Teachers can also upload their own units and MathGenius will align practice automatically.",
+  },
+  {
+    q: "Is student data safe?",
+    a: "Yes. We're COPPA and FERPA-ready, data is encrypted in transit and at rest, we never sell student data, and admins get full audit trails. See the trust center for the current SOC 2 report.",
+  },
+  {
+    q: "Can students use it at home?",
+    a: "Absolutely. Every student account works on any device with a browser. Teachers see the same mastery signal whether the work happened in class or at the kitchen table.",
+  },
+  {
+    q: "What does 'Classroom' billing look like in practice?",
+    a: "You're only billed for active seats each month. Add or remove students anytime — pro-rated within the same billing cycle. Annual plans get two months free.",
+  },
+  {
+    q: "Do you offer scholarships or Title I pricing?",
+    a: "Yes. If your school qualifies for Title I funding, or you're a nonprofit tutoring org, reach out and we'll waive fees for eligible seats.",
+  },
 ];
 
 function Landing() {

@@ -91,10 +91,33 @@ const STORAGE_KEY = "mg_lang";
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("tn");
 
+  // Restore saved preference on first mount (falls back to Tunisian).
   useEffect(() => {
     const stored = (typeof localStorage !== "undefined" && (localStorage.getItem(STORAGE_KEY) as Lang | null)) || null;
     applyLang(stored && dictionaries[stored] ? stored : "tn", setLangState);
   }, []);
+
+  // Re-assert <html lang/dir> whenever the language changes — protects against
+  // route-level shells (e.g. RootShell's static lang="en") overwriting it after
+  // navigation, login, or role switches.
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const entry = LANGUAGES.find((x) => x.code === lang)!;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = entry.dir;
+  }, [lang]);
+
+  // Keep language in sync across tabs / sessions.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== STORAGE_KEY || !e.newValue) return;
+      const next = e.newValue as Lang;
+      if (dictionaries[next] && next !== lang) applyLang(next, setLangState);
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [lang]);
 
   const setLang = (l: Lang) => {
     applyLang(l, setLangState);

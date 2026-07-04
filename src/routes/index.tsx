@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PrefsToggle } from "@/components/prefs-toggle";
 import { useI18n } from "@/lib/i18n";
-import mathDoodles from "@/assets/math-doodles.jpg";
+import mathDoodles from "@/assets/math-doodles.png";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -57,8 +57,8 @@ function Landing() {
       `}</style>
       {/* Ambient background - chalk math doodles */}
       <div
-        className="pointer-events-none absolute inset-0 bg-repeat opacity-[0.09] invert dark:invert-0 dark:opacity-[0.09] sm:opacity-[0.11] dark:sm:opacity-[0.11] lg:opacity-[0.14] dark:lg:opacity-[0.15]"
-        style={{ backgroundImage: `url(${mathDoodles})`, backgroundSize: "480px 480px" }}
+        className="pointer-events-none absolute inset-0 bg-repeat opacity-[0.28] invert dark:invert-0 dark:opacity-[0.14] sm:opacity-[0.32] dark:sm:opacity-[0.16] lg:opacity-[0.38] dark:lg:opacity-[0.2]"
+        style={{ backgroundImage: `url(${mathDoodles})`, backgroundSize: "720px 405px" }}
       />
       {/* Readability overlay: radial vignette focusing hero + edge fades */}
       <div className="hero-vignette pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,color-mix(in_oklab,var(--background)_var(--vignette-center),transparent)_0%,color-mix(in_oklab,var(--background)_var(--vignette-mid),transparent)_35%,color-mix(in_oklab,var(--background)_var(--vignette-fade),transparent)_65%,color-mix(in_oklab,var(--background)_var(--vignette-edge),transparent)_100%)]" />

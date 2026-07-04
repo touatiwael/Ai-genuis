@@ -62,7 +62,7 @@ export function upsertThread(id: string, messages: UIMessage[]) {
   const first = messages.find((m) => m.role === "user");
   const rawTitle = first
     ? first.parts
-        .map((p) => (p.type === "text" ? p.text : ""))
+        .map((p: { type: string; text?: string }) => (p.type === "text" ? p.text ?? "" : ""))
         .join(" ")
         .trim()
         .slice(0, 60)

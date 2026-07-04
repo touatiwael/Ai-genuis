@@ -29,7 +29,7 @@ import { useProfile } from "@/lib/student-profile";
 
 export function StudentSidebar() {
   const { state } = useSidebar();
-  const { t } = useI18n();
+  const { t, dir } = useI18n();
   const { user, signOut } = useAuth();
   const profile = useProfile();
   const navigate = useNavigate();

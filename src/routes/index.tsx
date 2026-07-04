@@ -33,10 +33,11 @@ function Landing() {
     <div className="relative min-h-screen overflow-hidden bg-background text-foreground">
       {/* Ambient background - chalk math doodles */}
       <div
-        className="pointer-events-none absolute inset-0 bg-repeat opacity-[0.18] invert dark:invert-0 dark:opacity-25"
-        style={{ backgroundImage: `url(${mathDoodles})`, backgroundSize: "600px 600px" }}
+        className="pointer-events-none absolute inset-0 bg-repeat opacity-[0.08] invert dark:invert-0 dark:opacity-[0.14]"
+        style={{ backgroundImage: `url(${mathDoodles})`, backgroundSize: "560px 560px" }}
       />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-background/40 via-background/10 to-background/70" />
+      {/* Readability overlay: radial vignette focusing hero + edge fades */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,color-mix(in_oklab,var(--background)_82%,transparent)_0%,color-mix(in_oklab,var(--background)_55%,transparent)_35%,color-mix(in_oklab,var(--background)_25%,transparent)_65%,color-mix(in_oklab,var(--background)_55%,transparent)_100%)]" />
       <div className="pointer-events-none absolute -left-40 top-1/4 h-96 w-96 rounded-full bg-primary/25 blur-3xl" />
       <div className="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-gold/10 blur-3xl" />
 

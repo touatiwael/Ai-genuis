@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "sonner";
 import { dashboardPathForRole, useAuth } from "@/lib/auth";
+import { SocialAuth } from "@/components/social-auth";
 
 export const Route = createFileRoute("/signin")({
   head: () => ({
@@ -56,40 +57,51 @@ function SignIn() {
         </>
       }
     >
-      <form onSubmit={submit} className="space-y-5">
-        <div className="space-y-2">
-          <Label htmlFor="email">Email</Label>
-          <Input
-            id="email"
-            type="email"
-            autoComplete="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@school.edu"
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="password">Password</Label>
-          <Input
-            id="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="••••••••"
-          />
-        </div>
-        <Button type="submit" className="w-full gap-2 shadow-glow" disabled={busy}>
-          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
-          Sign in
-        </Button>
-        <p className="text-center text-xs text-muted-foreground">
-          Tip: emails starting with <span className="font-mono">teacher@</span> or{" "}
-          <span className="font-mono">admin@</span> route to those dashboards in this demo.
-        </p>
-      </form>
+      <div className="space-y-5">
+        <SocialAuth label="or sign in with email" />
+        <form onSubmit={submit} className="space-y-5">
+          <div className="space-y-2">
+            <Label htmlFor="email">Email</Label>
+            <Input
+              id="email"
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@school.edu"
+            />
+          </div>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <Label htmlFor="password">Password</Label>
+              <Link
+                to="/forgot-password"
+                className="text-xs font-medium text-primary hover:underline"
+              >
+                Forgot?
+              </Link>
+            </div>
+            <Input
+              id="password"
+              type="password"
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+            />
+          </div>
+          <Button type="submit" className="w-full gap-2 shadow-glow" disabled={busy}>
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
+            Sign in
+          </Button>
+          <p className="text-center text-xs text-muted-foreground">
+            Tip: emails starting with <span className="font-mono">teacher@</span> or{" "}
+            <span className="font-mono">admin@</span> route to those dashboards in this demo.
+          </p>
+        </form>
+      </div>
     </AuthShell>
   );
 }

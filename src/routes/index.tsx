@@ -1,14 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion, useInView } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Sparkles, Brain, LineChart, Trophy, GraduationCap, Users } from "lucide-react";
+import { ArrowRight, Sparkles, Brain, LineChart, Trophy, GraduationCap, Users, Check, Zap, ShieldCheck, Infinity as InfinityIcon, Languages, BookOpen } from "lucide-react";
 
 import heroImage from "@/assets/hero-math.jpg";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { PrefsToggle } from "@/components/prefs-toggle";
 import { useI18n } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -76,6 +78,72 @@ const testimonials = [
   { name: "Priya, Grade 9", quote: "I actually look forward to my streak. First time math has felt like a game to me." },
 ];
 
+const features = [
+  { icon: Zap, title: "Adaptive practice", body: "Problems retune to each student's edge — never too easy, never a wall." },
+  { icon: BookOpen, title: "Curriculum-aligned", body: "Common Core, IB, and Cambridge tracks out of the box, plus custom units." },
+  { icon: Languages, title: "Four languages", body: "English, French, Arabic, and Tunisian with full RTL — swap mid-lesson." },
+  { icon: Trophy, title: "Streaks & XP", body: "Gamified progress that rewards showing up, not just being fast." },
+  { icon: ShieldCheck, title: "Teacher-safe", body: "COPPA/FERPA-ready, human moderation on flagged content, audit trails." },
+  { icon: InfinityIcon, title: "Unlimited attempts", body: "Every quiz is a rehearsal — the tutor walks students back through misses." },
+];
+
+const pricing = [
+  {
+    name: "Student",
+    price: "Free",
+    tag: "forever",
+    blurb: "For learners who want to master math on their own.",
+    features: ["Socratic AI tutor", "Adaptive practice sets", "Streaks & XP", "1 device"],
+    cta: "Start learning",
+    highlight: false,
+  },
+  {
+    name: "Classroom",
+    price: "$8",
+    tag: "/student/mo",
+    blurb: "For teachers running a full class or grade level.",
+    features: ["Everything in Student", "Class heatmap analytics", "Assignments & grade book", "Roster + SSO", "Priority support"],
+    cta: "Start free 30-day trial",
+    highlight: true,
+  },
+  {
+    name: "District",
+    price: "Custom",
+    tag: "annual",
+    blurb: "For schools and districts rolling out at scale.",
+    features: ["Everything in Classroom", "Admin & compliance suite", "SAML SSO + provisioning", "Dedicated success manager", "Custom curriculum"],
+    cta: "Talk to sales",
+    highlight: false,
+  },
+];
+
+const faqs = [
+  {
+    q: "How is this different from a general-purpose AI chatbot?",
+    a: "MathGenius never hands over the answer. It uses a Socratic loop, tuned on classroom transcripts, to walk students to the concept — and every step renders in real LaTeX so the math is legible, not paraphrased.",
+  },
+  {
+    q: "Which curricula does it support?",
+    a: "Common Core (US), International Baccalaureate, Cambridge IGCSE/A-Level, and French Baccalauréat by default. Teachers can also upload their own units and MathGenius will align practice automatically.",
+  },
+  {
+    q: "Is student data safe?",
+    a: "Yes. We're COPPA and FERPA-ready, data is encrypted in transit and at rest, we never sell student data, and admins get full audit trails. See the trust center for the current SOC 2 report.",
+  },
+  {
+    q: "Can students use it at home?",
+    a: "Absolutely. Every student account works on any device with a browser. Teachers see the same mastery signal whether the work happened in class or at the kitchen table.",
+  },
+  {
+    q: "What does 'Classroom' billing look like in practice?",
+    a: "You're only billed for active seats each month. Add or remove students anytime — pro-rated within the same billing cycle. Annual plans get two months free.",
+  },
+  {
+    q: "Do you offer scholarships or Title I pricing?",
+    a: "Yes. If your school qualifies for Title I funding, or you're a nonprofit tutoring org, reach out and we'll waive fees for eligible seats.",
+  },
+];
+
 function Landing() {
   const { t } = useI18n();
   return (
@@ -91,8 +159,9 @@ function Landing() {
           </Link>
           <nav className="hidden items-center gap-8 text-sm text-muted-foreground md:flex">
             <a href="#how" className="transition hover:text-foreground">{t("nav.how")}</a>
-            <a href="#analytics" className="transition hover:text-foreground">{t("nav.analytics")}</a>
-            <a href="#voices" className="transition hover:text-foreground">{t("nav.voices")}</a>
+            <a href="#features" className="transition hover:text-foreground">Features</a>
+            <a href="#pricing" className="transition hover:text-foreground">Pricing</a>
+            <a href="#faq" className="transition hover:text-foreground">FAQ</a>
           </nav>
           <div className="flex items-center gap-2">
             <PrefsToggle />
@@ -273,6 +342,117 @@ function Landing() {
           </RevealCard>
         </div>
       </section>
+
+      {/* Features */}
+      <section id="features" className="mx-auto max-w-7xl px-6 py-24">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="font-mono text-xs uppercase tracking-widest text-primary">Features</p>
+          <h2 className="mt-3 font-display text-4xl font-bold md:text-5xl">Everything a math classroom needs.</h2>
+          <p className="mt-4 text-muted-foreground">
+            One dashboard for students, teachers, and admins — designed with the classroom, not around it.
+          </p>
+        </div>
+        <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {features.map((f, i) => (
+            <RevealCard key={f.title} delay={i * 0.05}>
+              <Card className="h-full border-border/60 bg-surface/50 transition hover:border-primary/40">
+                <CardContent className="p-6">
+                  <div className="mb-4 grid h-10 w-10 place-items-center rounded-lg bg-primary/15 text-primary ring-1 ring-primary/25">
+                    <f.icon className="h-4 w-4" />
+                  </div>
+                  <h3 className="font-display text-lg font-semibold">{f.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.body}</p>
+                </CardContent>
+              </Card>
+            </RevealCard>
+          ))}
+        </div>
+      </section>
+
+      {/* Pricing */}
+      <section id="pricing" className="border-y border-border/50 bg-surface/30">
+        <div className="mx-auto max-w-7xl px-6 py-24">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="font-mono text-xs uppercase tracking-widest text-primary">Pricing</p>
+            <h2 className="mt-3 font-display text-4xl font-bold md:text-5xl">
+              Free for students. Fair for schools.
+            </h2>
+            <p className="mt-4 text-muted-foreground">
+              Individual learners never pay a cent. Classrooms and districts pay only for active seats.
+            </p>
+          </div>
+
+          <div className="mt-14 grid gap-6 md:grid-cols-3">
+            {pricing.map((p, i) => (
+              <RevealCard key={p.name} delay={i * 0.08}>
+                <Card
+                  className={cn(
+                    "relative h-full border-border/60 bg-background/70",
+                    p.highlight && "border-primary/60 bg-surface/70 shadow-glow",
+                  )}
+                >
+                  {p.highlight && (
+                    <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 gap-1 border-primary/40 bg-primary text-primary-foreground">
+                      <Sparkles className="h-3 w-3" /> Most popular
+                    </Badge>
+                  )}
+                  <CardContent className="flex h-full flex-col p-8">
+                    <p className="font-display text-lg font-semibold">{p.name}</p>
+                    <div className="mt-4 flex items-baseline gap-1">
+                      <span className="font-display text-4xl font-bold">{p.price}</span>
+                      <span className="text-sm text-muted-foreground">{p.tag}</span>
+                    </div>
+                    <p className="mt-3 min-h-[3rem] text-sm text-muted-foreground">{p.blurb}</p>
+                    <ul className="mt-6 space-y-2.5 text-sm">
+                      {p.features.map((f) => (
+                        <li key={f} className="flex items-start gap-2">
+                          <Check
+                            className={cn(
+                              "mt-0.5 h-4 w-4 shrink-0",
+                              p.highlight ? "text-primary" : "text-success",
+                            )}
+                          />
+                          <span>{f}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <Button
+                      asChild
+                      className={cn("mt-8 w-full", p.highlight && "shadow-glow")}
+                      variant={p.highlight ? "default" : "outline"}
+                    >
+                      <Link to="/signup">{p.cta}</Link>
+                    </Button>
+                  </CardContent>
+                </Card>
+              </RevealCard>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section id="faq" className="mx-auto max-w-4xl px-6 py-24">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="font-mono text-xs uppercase tracking-widest text-primary">FAQ</p>
+          <h2 className="mt-3 font-display text-4xl font-bold md:text-5xl">Questions, answered.</h2>
+        </div>
+        <RevealCard>
+          <Accordion type="single" collapsible className="mt-12 w-full">
+            {faqs.map((f, i) => (
+              <AccordionItem key={f.q} value={`item-${i}`} className="border-border/60">
+                <AccordionTrigger className="text-left font-display text-base font-semibold hover:no-underline">
+                  {f.q}
+                </AccordionTrigger>
+                <AccordionContent className="text-sm leading-relaxed text-muted-foreground">
+                  {f.a}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </RevealCard>
+      </section>
+
 
       {/* Testimonials */}
       <section id="voices" className="mx-auto max-w-7xl px-6 py-24">

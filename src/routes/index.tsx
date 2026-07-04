@@ -28,7 +28,20 @@ export const Route = createFileRoute("/")({
 });
 
 function Landing() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const variants = HERO_TITLE2_VARIANTS[lang];
+  const [wordIndex, setWordIndex] = useState(0);
+
+  useEffect(() => {
+    setWordIndex(0);
+    if (variants.length <= 1) return;
+    const id = window.setInterval(() => {
+      setWordIndex((i) => (i + 1) % variants.length);
+    }, 2200);
+    return () => window.clearInterval(id);
+  }, [variants]);
+
+
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-background text-foreground">

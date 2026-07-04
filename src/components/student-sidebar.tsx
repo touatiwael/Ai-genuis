@@ -50,7 +50,7 @@ export function StudentSidebar() {
   const initials = displayName.slice(0, 2).toUpperCase();
 
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar collapsible="icon" side={dir === "rtl" ? "right" : "left"}>
       <SidebarHeader className="border-b border-sidebar-border/60">
         <Link
           to="/student"

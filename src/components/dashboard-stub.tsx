@@ -1,9 +1,8 @@
-import { createFileRoute, Link, Navigate, useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { LogOut, Sparkles } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { useAuth } from "@/lib/auth";
 
 interface Props {
   title: string;
@@ -50,15 +49,3 @@ export function DashboardStub({ title, role, onSignOut }: Props) {
     </div>
   );
 }
-
-// Local hook wrapper used by admin/teacher stub routes.
-export function useDashboardStub(expectedRole: "admin" | "teacher") {
-  const { user, signOut, loading } = useAuth();
-  const navigate = useNavigate();
-  return { user, signOut, loading, navigate, expectedRole };
-}
-
-// Legacy route entry — the real student area now lives at src/routes/student.tsx.
-export const Route = createFileRoute("/_dashboard-stub")({
-  component: () => <Navigate to="/" />,
-});

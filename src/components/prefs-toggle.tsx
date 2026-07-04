@@ -48,7 +48,9 @@ export function PrefsToggle() {
   return (
     <div className="flex items-center gap-1">
       <LanguageToggle />
-      <ThemeSwitch />
+      <div className="origin-right scale-[0.55] sm:scale-[0.65] md:scale-[0.8] lg:scale-100">
+        <ThemeSwitch />
+      </div>
     </div>
   );
 }

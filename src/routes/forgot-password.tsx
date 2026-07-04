@@ -7,12 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AuthShell } from "./signin";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/forgot-password")({
   head: () => ({
     meta: [
-      { title: "Reset your password — MathGenius AI" },
-      { name: "description", content: "Get a link to reset your MathGenius AI password." },
+      { title: "MathGenius AI — Mot de passe oublié" },
+      { name: "description", content: "Réinitialise ton mot de passe MathGenius AI." },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -20,6 +21,7 @@ export const Route = createFileRoute("/forgot-password")({
 });
 
 function ForgotPassword() {
+  const { t } = useI18n();
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
@@ -31,18 +33,18 @@ function ForgotPassword() {
     await new Promise((r) => setTimeout(r, 700));
     setBusy(false);
     setSent(true);
-    toast.success("Check your inbox for the reset link.");
+    toast.success(t("auth.forgot.sent"));
   };
 
   return (
     <AuthShell
-      title="Forgot your password?"
-      subtitle="We'll email you a secure link to set a new one."
+      title={t("auth.forgot.title")}
+      subtitle={t("auth.forgot.subtitle")}
       footer={
         <>
-          Remembered it?{" "}
+          {t("auth.forgot.remember")}{" "}
           <Link to="/signin" className="font-medium text-primary hover:underline">
-            Back to sign in
+            {t("auth.forgot.back")}
           </Link>
         </>
       }
@@ -53,16 +55,16 @@ function ForgotPassword() {
             <MailCheck className="h-5 w-5" />
           </div>
           <p className="text-sm text-muted-foreground">
-            If <span className="font-mono text-foreground">{email}</span> is on file, a reset link is on its way. It expires in 30 minutes.
+            {t("auth.forgot.sentmsg", { email })}
           </p>
           <Button asChild variant="outline" className="w-full">
-            <Link to="/reset-password">Open reset page (demo)</Link>
+            <Link to="/reset-password">{t("auth.forgot.demo")}</Link>
           </Button>
         </div>
       ) : (
         <form onSubmit={submit} className="space-y-5">
           <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">{t("auth.email")}</Label>
             <Input
               id="email"
               type="email"
@@ -75,7 +77,7 @@ function ForgotPassword() {
           </div>
           <Button type="submit" className="w-full gap-2 shadow-glow" disabled={busy}>
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
-            Send reset link
+            {t("auth.forgot.submit")}
           </Button>
         </form>
       )}

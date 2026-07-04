@@ -52,8 +52,11 @@ export function StudentSidebar() {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="border-b border-sidebar-border/60">
-        <Link to="/student" className="flex items-center gap-2 px-2 py-2">
-          <div className="grid h-10 w-10 place-items-center rounded-lg bg-primary shadow-glow">
+        <Link
+          to="/student"
+          className={`flex items-center gap-2 py-2 ${collapsed ? "justify-center px-0" : "px-2"}`}
+        >
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary shadow-glow">
             <span className="font-display text-base font-bold text-primary-foreground">∑</span>
           </div>
           {!collapsed && (
@@ -75,8 +78,11 @@ export function StudentSidebar() {
                     tooltip={item.title}
                     size="lg"
                   >
-                    <Link to={item.url} className="flex items-center gap-3 text-base">
-                      <item.icon className="!h-5 !w-5" />
+                    <Link
+                      to={item.url}
+                      className={`flex items-center gap-3 text-base ${collapsed ? "justify-center" : ""}`}
+                    >
+                      <item.icon className="!h-5 !w-5 shrink-0" />
                       {!collapsed && <span>{item.title}</span>}
                     </Link>
                   </SidebarMenuButton>
@@ -91,10 +97,10 @@ export function StudentSidebar() {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
-              className="flex w-full items-center gap-3 rounded-lg p-2 text-start transition-colors hover:bg-sidebar-accent"
+              className={`flex w-full items-center gap-3 rounded-lg p-2 text-start transition-colors hover:bg-sidebar-accent ${collapsed ? "justify-center" : ""}`}
               aria-label={t("user.profile")}
             >
-              <Avatar className="h-10 w-10 ring-2 ring-primary/30">
+              <Avatar className="h-10 w-10 shrink-0 ring-2 ring-primary/30">
                 {profile.avatarDataUrl ? (
                   <AvatarImage src={profile.avatarDataUrl} alt={displayName} />
                 ) : null}

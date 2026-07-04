@@ -4,17 +4,19 @@ import { motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { useI18n } from "@/lib/i18n";
 import { ACHIEVEMENTS, TOPIC_MASTERY, WEEKLY_ACTIVITY } from "@/lib/student-data";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/student/progress")({
   head: () => ({
-    meta: [{ title: "Progress — MathGenius AI" }],
+    meta: [{ title: "MathGenius AI — Progression" }],
   }),
   component: ProgressPage,
 });
 
 function ProgressPage() {
+  const { t } = useI18n();
   const weeklyXp = WEEKLY_ACTIVITY.reduce((s, d) => s + d.xp, 0);
   const weeklyMinutes = WEEKLY_ACTIVITY.reduce((s, d) => s + d.minutes, 0);
   const maxXp = Math.max(...WEEKLY_ACTIVITY.map((d) => d.xp));
@@ -22,16 +24,16 @@ function ProgressPage() {
   const levelXp = 1600;
   const nextLevelAt = 2000;
   const levelPct = (levelXp / nextLevelAt) * 100;
+  const earned = ACHIEVEMENTS.filter((a) => a.earned).length;
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-8">
       <div>
-        <p className="font-mono text-xs uppercase tracking-widest text-primary">Progress</p>
-        <h1 className="mt-2 font-display text-3xl font-bold md:text-4xl">Your journey</h1>
-        <p className="mt-2 text-muted-foreground">Track your XP, mastery, and unlocked achievements.</p>
+        <p className="font-mono text-xs uppercase tracking-widest text-primary">{t("progress.tag")}</p>
+        <h1 className="mt-2 font-display text-3xl font-bold md:text-4xl">{t("progress.title")}</h1>
+        <p className="mt-2 text-muted-foreground">{t("progress.subtitle")}</p>
       </div>
 
-      {/* Level card */}
       <Card className="mt-6 border-primary/30 bg-gradient-to-br from-surface to-primary/10 shadow-glow">
         <CardContent className="flex flex-wrap items-center justify-between gap-6 p-6">
           <div className="flex items-center gap-4">
@@ -39,10 +41,10 @@ function ProgressPage() {
               <span className="font-display text-2xl font-bold">L{level}</span>
             </div>
             <div>
-              <p className="font-mono text-xs uppercase tracking-widest text-primary">Current level</p>
-              <h2 className="font-display text-2xl font-bold">Apprentice Analyst</h2>
+              <p className="font-mono text-xs uppercase tracking-widest text-primary">{t("progress.level.tag")}</p>
+              <h2 className="font-display text-2xl font-bold">{t("progress.level.name")}</h2>
               <p className="text-sm text-muted-foreground">
-                {nextLevelAt - levelXp} XP to level {level + 1}
+                {t("progress.level.to", { n: nextLevelAt - levelXp, lvl: level + 1 })}
               </p>
             </div>
           </div>
@@ -57,15 +59,14 @@ function ProgressPage() {
       </Card>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        {/* Weekly */}
         <Card className="lg:col-span-2">
           <CardHeader>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <div>
-                <CardTitle className="font-display">Weekly activity</CardTitle>
-                <CardDescription>{weeklyXp} XP · {weeklyMinutes} minutes this week</CardDescription>
+                <CardTitle className="font-display">{t("progress.weekly.title")}</CardTitle>
+                <CardDescription>{t("progress.weekly.desc", { xp: weeklyXp, min: weeklyMinutes })}</CardDescription>
               </div>
-              <Badge variant="secondary">7-day streak 🔥</Badge>
+              <Badge variant="secondary">{t("progress.weekly.streak")}</Badge>
             </div>
           </CardHeader>
           <CardContent>
@@ -83,7 +84,7 @@ function ProgressPage() {
                       className="w-full rounded-t-md bg-gradient-to-t from-primary/50 to-primary"
                       style={{ height: `${(d.xp / maxXp) * 100}%` }}
                     />
-                    <span className="absolute -top-5 left-1/2 -translate-x-1/2 text-[10px] font-mono text-muted-foreground">
+                    <span className="absolute -top-5 start-1/2 -translate-x-1/2 text-[10px] font-mono text-muted-foreground">
                       {d.xp}
                     </span>
                   </div>
@@ -94,33 +95,29 @@ function ProgressPage() {
           </CardContent>
         </Card>
 
-        {/* Mastery */}
         <Card>
           <CardHeader>
-            <CardTitle className="font-display">Topic mastery</CardTitle>
-            <CardDescription>Skill depth per subject.</CardDescription>
+            <CardTitle className="font-display">{t("progress.mastery.title")}</CardTitle>
+            <CardDescription>{t("progress.mastery.desc")}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
-            {TOPIC_MASTERY.map((t) => (
-              <div key={t.topic}>
+            {TOPIC_MASTERY.map((tm) => (
+              <div key={tm.topic}>
                 <div className="mb-1.5 flex items-center justify-between text-sm">
-                  <span className="font-medium">{t.topic}</span>
-                  <span className="font-mono text-xs text-muted-foreground">{t.mastery}%</span>
+                  <span className="font-medium">{t(`topic.${tm.topic}`)}</span>
+                  <span className="font-mono text-xs text-muted-foreground">{tm.mastery}%</span>
                 </div>
-                <Progress value={t.mastery} className="h-2" />
+                <Progress value={tm.mastery} className="h-2" />
               </div>
             ))}
           </CardContent>
         </Card>
       </div>
 
-      {/* Achievements */}
       <Card className="mt-6">
         <CardHeader>
-          <CardTitle className="font-display">Achievements</CardTitle>
-          <CardDescription>
-            {ACHIEVEMENTS.filter((a) => a.earned).length} of {ACHIEVEMENTS.length} unlocked
-          </CardDescription>
+          <CardTitle className="font-display">{t("progress.ach.title")}</CardTitle>
+          <CardDescription>{t("progress.ach.desc", { earned, total: ACHIEVEMENTS.length })}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -134,12 +131,11 @@ function ProgressPage() {
                     : "border-border bg-surface/40 opacity-60",
                 )}
               >
-                <span className={cn("text-3xl", !a.earned && "grayscale")}>{a.icon}</span>
                 <span className="text-xs font-medium">{a.label}</span>
                 {a.earned ? (
-                  <Badge variant="secondary" className="text-[10px]">Earned</Badge>
+                  <Badge variant="secondary" className="text-[10px]">{t("progress.ach.earned")}</Badge>
                 ) : (
-                  <Badge variant="outline" className="text-[10px]">Locked</Badge>
+                  <Badge variant="outline" className="text-[10px]">{t("progress.ach.locked")}</Badge>
                 )}
               </div>
             ))}

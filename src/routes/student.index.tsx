@@ -8,13 +8,14 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { MathBlock } from "@/components/math";
 import { useAuth } from "@/lib/auth";
+import { useI18n } from "@/lib/i18n";
 import { LESSONS, TOPIC_MASTERY, WEEKLY_ACTIVITY } from "@/lib/student-data";
 
 export const Route = createFileRoute("/student/")({
   head: () => ({
     meta: [
-      { title: "Student Overview — MathGenius AI" },
-      { name: "description", content: "Your streak, XP, weekly activity, and next best lesson." },
+      { title: "MathGenius AI — Espace élève" },
+      { name: "description", content: "Ta série, tes XP, ton activité et ta prochaine leçon." },
     ],
   }),
   component: StudentOverview,
@@ -22,6 +23,7 @@ export const Route = createFileRoute("/student/")({
 
 function StudentOverview() {
   const { user } = useAuth();
+  const { t } = useI18n();
   const weeklyXp = WEEKLY_ACTIVITY.reduce((s, d) => s + d.xp, 0);
   const inProgress = LESSONS.filter((l) => l.progress > 0 && l.progress < 1);
   const nextLesson = inProgress[0] ?? LESSONS.find((l) => l.progress === 0) ?? LESSONS[0];
@@ -34,34 +36,30 @@ function StudentOverview() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
       >
-        <p className="font-mono text-xs uppercase tracking-widest text-primary">Overview</p>
+        <p className="font-mono text-xs uppercase tracking-widest text-primary">{t("overview.tag")}</p>
         <h1 className="mt-2 font-display text-3xl font-bold md:text-4xl">
-          Welcome back, {user?.displayName} 👋
+          {t("overview.welcome", { name: user?.displayName ?? "" })}
         </h1>
-        <p className="mt-2 text-muted-foreground">
-          You&apos;re on a 7-day streak. Keep the momentum going with a 15-minute session.
-        </p>
+        <p className="mt-2 text-muted-foreground">{t("overview.subtitle")}</p>
       </motion.div>
 
-      {/* Stats */}
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard icon={Flame} label="Current streak" value="7" suffix="days" tone="gold" />
-        <StatCard icon={Trophy} label="Total XP" value="1,600" tone="primary" />
-        <StatCard icon={Target} label="Weekly XP" value={weeklyXp.toLocaleString()} tone="success" />
-        <StatCard icon={BookOpen} label="Lessons complete" value={String(LESSONS.filter((l) => l.progress === 1).length)} suffix={`/ ${LESSONS.length}`} tone="primary" />
+        <StatCard icon={Flame} label={t("overview.stat.streak")} value="7" suffix={t("overview.stat.streak.suffix")} tone="gold" />
+        <StatCard icon={Trophy} label={t("overview.stat.xp")} value="1,600" tone="primary" />
+        <StatCard icon={Target} label={t("overview.stat.weekly")} value={weeklyXp.toLocaleString()} tone="success" />
+        <StatCard icon={BookOpen} label={t("overview.stat.lessons")} value={String(LESSONS.filter((l) => l.progress === 1).length)} suffix={`/ ${LESSONS.length}`} tone="primary" />
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-3">
-        {/* Continue learning */}
         <Card className="border-primary/30 bg-surface/60 shadow-glow lg:col-span-2">
           <CardHeader>
             <div className="flex items-center justify-between">
               <div>
-                <p className="font-mono text-xs uppercase tracking-widest text-primary">Pick up where you left off</p>
+                <p className="font-mono text-xs uppercase tracking-widest text-primary">{t("overview.pickup")}</p>
                 <CardTitle className="mt-1 font-display text-2xl">{nextLesson.title}</CardTitle>
                 <CardDescription className="mt-1">{nextLesson.summary}</CardDescription>
               </div>
-              <Badge variant="secondary" className="shrink-0">{nextLesson.topic}</Badge>
+              <Badge variant="secondary" className="shrink-0">{t(`topic.${nextLesson.topic}`)}</Badge>
             </div>
           </CardHeader>
           <CardContent>
@@ -75,23 +73,22 @@ function StudentOverview() {
             <div className="mt-6 flex flex-wrap gap-2">
               <Button asChild>
                 <Link to="/student/lessons">
-                  Continue lesson <ArrowRight className="ml-1 h-4 w-4" />
+                  {t("overview.continue")} <ArrowRight className="ms-1 h-4 w-4" />
                 </Link>
               </Button>
               <Button asChild variant="outline">
                 <Link to="/student/tutor">
-                  <Sparkles className="mr-1 h-4 w-4" /> Ask the AI tutor
+                  <Sparkles className="me-1 h-4 w-4" /> {t("overview.ask_tutor")}
                 </Link>
               </Button>
             </div>
           </CardContent>
         </Card>
 
-        {/* Weekly activity */}
         <Card>
           <CardHeader>
-            <CardTitle className="font-display">This week</CardTitle>
-            <CardDescription>XP earned per day</CardDescription>
+            <CardTitle className="font-display">{t("overview.week")}</CardTitle>
+            <CardDescription>{t("overview.week.desc")}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex h-40 items-end justify-between gap-2">
@@ -112,21 +109,20 @@ function StudentOverview() {
         </Card>
       </div>
 
-      {/* Topic mastery + quick practice */}
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle className="font-display">Topic mastery</CardTitle>
-            <CardDescription>Where you shine, and where to focus next.</CardDescription>
+            <CardTitle className="font-display">{t("overview.mastery.title")}</CardTitle>
+            <CardDescription>{t("overview.mastery.desc")}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {TOPIC_MASTERY.map((t) => (
-              <div key={t.topic}>
+            {TOPIC_MASTERY.map((tm) => (
+              <div key={tm.topic}>
                 <div className="mb-1.5 flex items-center justify-between text-sm">
-                  <span className="font-medium">{t.topic}</span>
-                  <span className="font-mono text-xs text-muted-foreground">{t.mastery}%</span>
+                  <span className="font-medium">{t(`topic.${tm.topic}`)}</span>
+                  <span className="font-mono text-xs text-muted-foreground">{tm.mastery}%</span>
                 </div>
-                <Progress value={t.mastery} className="h-2" />
+                <Progress value={tm.mastery} className="h-2" />
               </div>
             ))}
           </CardContent>
@@ -137,12 +133,12 @@ function StudentOverview() {
             <div className="grid h-10 w-10 place-items-center rounded-lg bg-gold/15 text-gold ring-1 ring-gold/30">
               <Dumbbell className="h-5 w-5" />
             </div>
-            <CardTitle className="font-display">Daily practice</CardTitle>
-            <CardDescription>5 problems calibrated to your level. Earn up to 100 XP.</CardDescription>
+            <CardTitle className="font-display">{t("overview.daily.title")}</CardTitle>
+            <CardDescription>{t("overview.daily.desc")}</CardDescription>
           </CardHeader>
           <CardContent>
             <Button asChild className="w-full">
-              <Link to="/student/practice">Start practice set</Link>
+              <Link to="/student/practice">{t("overview.daily.start")}</Link>
             </Button>
           </CardContent>
         </Card>
@@ -180,7 +176,7 @@ function StatCard({
           <p className="text-xs uppercase tracking-wider text-muted-foreground">{label}</p>
           <p className="mt-0.5 font-display text-2xl font-bold">
             {value}
-            {suffix && <span className="ml-1 text-sm font-normal text-muted-foreground">{suffix}</span>}
+            {suffix && <span className="ms-1 text-sm font-normal text-muted-foreground">{suffix}</span>}
           </p>
         </div>
       </CardContent>

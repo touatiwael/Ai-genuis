@@ -172,6 +172,14 @@ export function updateMeeting(
   return updated;
 }
 
+export function setMeetingHistoryPublic(id: string, value: boolean): void {
+  state = {
+    ...state,
+    meetings: state.meetings.map((m) => (m.id === id ? { ...m, historyPublic: value } : m)),
+  };
+  persist();
+}
+
 export function useMeetings(): ZoomMeeting[] {
   return useSyncExternalStore(
     subscribe,

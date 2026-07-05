@@ -188,28 +188,36 @@ export function useMeetings(): ZoomMeeting[] {
   );
 }
 
+import { useMemo } from "react";
+
 export function useNotificationsForClasses(classNames: string[]): StudentNotification[] {
-  return useSyncExternalStore(
+  const meetings = useSyncExternalStore(
     subscribe,
-    () => {
-      const out: StudentNotification[] = [];
-      for (const c of classNames) out.push(...(state.notifsByClass[c] ?? []));
-      return out.sort((a, b) => b.ts - a.ts);
-    },
-    () => [],
+    () => state.notifsByClass,
+    () => defaultState.notifsByClass,
   );
+  const key = classNames.join("|");
+  return useMemo(() => {
+    const out: StudentNotification[] = [];
+    for (const c of classNames) out.push(...(meetings[c] ?? []));
+    return out.sort((a, b) => b.ts - a.ts);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [meetings, key]);
 }
 
 export function useUpcomingMeetingsForClasses(classNames: string[]): ZoomMeeting[] {
-  return useSyncExternalStore(
+  const meetings = useSyncExternalStore(
     subscribe,
-    () => {
-      const now = Date.now();
-      return state.meetings
-        .filter((m) => classNames.includes(m.className))
-        .filter((m) => new Date(m.startsAt).getTime() + m.durationMin * 60_000 > now)
-        .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime());
-    },
-    () => [],
+    () => state.meetings,
+    () => defaultState.meetings,
   );
+  const key = classNames.join("|");
+  return useMemo(() => {
+    const now = Date.now();
+    return meetings
+      .filter((m) => classNames.includes(m.className))
+      .filter((m) => new Date(m.startsAt).getTime() + m.durationMin * 60_000 > now)
+      .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [meetings, key]);
 }

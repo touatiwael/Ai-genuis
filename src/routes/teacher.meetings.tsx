@@ -457,14 +457,18 @@ function EditMeetingDialog({
       toast.error(t("teacher.meetings.err.zoom"));
       return;
     }
-    const updated = updateMeeting(meeting.id, {
-      title: title.trim(),
-      className,
-      startsAt: new Date(startsAt).toISOString(),
-      durationMin: Number(durationMin) || 60,
-      zoomUrl: zoomUrl.trim(),
-      notes: notes.trim() || undefined,
-    });
+    const updated = updateMeeting(
+      meeting.id,
+      {
+        title: title.trim(),
+        className,
+        startsAt: new Date(startsAt).toISOString(),
+        durationMin: Number(durationMin) || 60,
+        zoomUrl: zoomUrl.trim(),
+        notes: notes.trim() || undefined,
+      },
+      user?.email,
+    );
     if (updated) {
       toast.success(
         t("teacher.meetings.updated", { title: updated.title, n: rosterCount }),

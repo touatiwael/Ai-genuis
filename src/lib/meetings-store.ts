@@ -188,8 +188,6 @@ export function useMeetings(): ZoomMeeting[] {
   );
 }
 
-import { useMemo } from "react";
-
 export function useNotificationsForClasses(classNames: string[]): StudentNotification[] {
   const meetings = useSyncExternalStore(
     subscribe,

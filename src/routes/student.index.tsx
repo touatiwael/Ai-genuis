@@ -30,6 +30,7 @@ function StudentOverview() {
   const inProgress = LESSONS.filter((l) => l.progress > 0 && l.progress < 1);
   const nextLesson = inProgress[0] ?? LESSONS.find((l) => l.progress === 0) ?? LESSONS[0];
   const maxXp = Math.max(...WEEKLY_ACTIVITY.map((d) => d.xp));
+  const upcomingMeetings = useUpcomingMeetingsForClasses(CLASSES.map((c) => c.name)).slice(0, 3);
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-8">

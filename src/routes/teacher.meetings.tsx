@@ -24,12 +24,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import {
   addMeeting,
   deleteMeeting,
+  setMeetingHistoryPublic,
   updateMeeting,
   useMeetings,
   type ZoomMeeting,
@@ -317,6 +319,26 @@ function MeetingRow({
         <p dir="ltr" className="mt-2 truncate font-mono text-xs text-primary">
           {m.zoomUrl}
         </p>
+
+        {!past && (
+          <div className="mt-3 flex items-center gap-2">
+            <Switch
+              id={`hist-pub-${m.id}`}
+              checked={m.historyPublic ?? false}
+              onCheckedChange={(v) => {
+                setMeetingHistoryPublic(m.id, v);
+                toast.success(
+                  v
+                    ? t("teacher.meetings.history.public.on")
+                    : t("teacher.meetings.history.public.off"),
+                );
+              }}
+            />
+            <Label htmlFor={`hist-pub-${m.id}`} className="text-xs text-muted-foreground">
+              {t("teacher.meetings.history.public.label")}
+            </Label>
+          </div>
+        )}
 
         {revisions.length > 0 && (
           <div className="mt-3">

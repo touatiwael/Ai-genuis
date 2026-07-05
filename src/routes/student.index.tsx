@@ -10,8 +10,10 @@ import { MathBlock } from "@/components/math";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { LESSONS, TOPIC_MASTERY, WEEKLY_ACTIVITY } from "@/lib/student-data";
-import { useUpcomingMeetingsForClasses } from "@/lib/meetings-store";
+import { useUpcomingMeetingsForClasses, type ZoomMeeting } from "@/lib/meetings-store";
 import { CLASSES } from "@/lib/teacher-data";
+import { useState } from "react";
+import { History } from "lucide-react";
 
 export const Route = createFileRoute("/student/")({
   head: () => ({
@@ -76,16 +78,28 @@ function StudentOverview() {
                 hour: "2-digit",
                 minute: "2-digit",
               });
+              const revisions = m.revisions ?? [];
+              const showHistoryToStudent = m.historyPublic && revisions.length > 0;
               return (
                 <div
                   key={m.id}
                   className="flex flex-wrap items-center gap-3 rounded-lg border border-border/60 bg-background/40 p-3"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold">{m.title}</p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="truncate text-sm font-semibold">{m.title}</p>
+                      {revisions.length > 0 && (
+                        <Badge variant="secondary" className="text-[10px]">
+                          {t("student.meetings.edited.badge")}
+                        </Badge>
+                      )}
+                    </div>
                     <p className="text-xs text-muted-foreground">
                       {m.className} · {when} · {m.durationMin} {t("student.meetings.min")}
                     </p>
+                    {showHistoryToStudent && (
+                      <StudentMeetingHistory meeting={m} />
+                    )}
                   </div>
                   <Button asChild size="sm" className="gap-1.5">
                     <a href={m.zoomUrl} target="_blank" rel="noreferrer">
@@ -231,5 +245,54 @@ function StatCard({
         </div>
       </CardContent>
     </Card>
+  );
+}
+
+function StudentMeetingHistory({ meeting }: { meeting: ZoomMeeting }) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const revisions = meeting.revisions ?? [];
+  return (
+    <div className="mt-2">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+      >
+        <History className="h-3.5 w-3.5" />
+        {open ? t("student.meetings.history.hide") : t("student.meetings.history.show")}
+        <span className="text-muted-foreground">
+          · {t("student.meetings.history.edits", { n: revisions.length })}
+        </span>
+      </button>
+      {open && (
+        <ol className="mt-2 space-y-2 border-l border-border/60 pl-3">
+          {revisions.map((rev) => (
+            <li key={rev.id} className="text-xs">
+              <p className="text-muted-foreground">
+                {new Date(rev.ts).toLocaleString(undefined, {
+                  month: "short",
+                  day: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </p>
+              <ul className="mt-1 space-y-0.5">
+                {rev.changes.map((c, idx) => (
+                  <li key={idx} className="text-foreground/80">
+                    <span className="font-medium">
+                      {t(`teacher.meetings.history.field.${c.field}`)}:
+                    </span>{" "}
+                    <span className="text-muted-foreground line-through">{c.from || "—"}</span>
+                    {" → "}
+                    <span>{c.to || "—"}</span>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
   );
 }

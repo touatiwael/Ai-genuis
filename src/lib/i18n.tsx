@@ -386,6 +386,13 @@ const dictionaries: Record<Lang, Dict> = {
     "teacher.meetings.history.field.durationMin": "Durée (min)",
     "teacher.meetings.history.field.zoomUrl": "Lien Zoom",
     "teacher.meetings.history.field.notes": "Notes",
+    "teacher.meetings.history.public.label": "Historique visible par les élèves",
+    "teacher.meetings.history.public.on": "Historique partagé avec la classe",
+    "teacher.meetings.history.public.off": "Historique privé (enseignant uniquement)",
+    "student.meetings.edited.badge": "Mise à jour",
+    "student.meetings.history.show": "Voir les modifications",
+    "student.meetings.history.hide": "Masquer les modifications",
+    "student.meetings.history.edits": "{n} modification(s)",
 
     // Student — upcoming Zoom
     "student.meetings.title": "Prochaines sessions Zoom",
@@ -770,6 +777,13 @@ const dictionaries: Record<Lang, Dict> = {
     "teacher.meetings.history.field.durationMin": "المدة (د)",
     "teacher.meetings.history.field.zoomUrl": "رابط زووم",
     "teacher.meetings.history.field.notes": "ملاحظات",
+    "teacher.meetings.history.public.label": "التاريخ يظهر للتلاميذ",
+    "teacher.meetings.history.public.on": "التاريخ مشارك مع القسم",
+    "teacher.meetings.history.public.off": "التاريخ خاص بالأستاذ",
+    "student.meetings.edited.badge": "تبدّلت",
+    "student.meetings.history.show": "شوف التبديلات",
+    "student.meetings.history.hide": "خبّي التبديلات",
+    "student.meetings.history.edits": "{n} تبديل",
 
     // Student — upcoming Zoom
     "student.meetings.title": "الحصص الجايّة على زووم",

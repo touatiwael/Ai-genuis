@@ -20,11 +20,12 @@ export interface ZoomMeeting {
   createdAt: number;
   createdByEmail?: string;
   revisions?: MeetingRevision[];
+  historyPublic?: boolean;
 }
 
 export interface StudentNotification {
   id: string;
-  kind: "meeting" | "info";
+  kind: "meeting" | "meeting-edit" | "info";
   title: string;
   message: string;
   meetingId?: string;
@@ -152,7 +153,7 @@ export function updateMeeting(
   // Push a fresh notification for the updated meeting
   const notif: StudentNotification = {
     id: `n-${crypto.randomUUID()}`,
-    kind: "meeting",
+    kind: "meeting-edit",
     title: updated.title,
     message: updated.zoomUrl,
     meetingId: updated.id,
@@ -169,6 +170,14 @@ export function updateMeeting(
   };
   persist();
   return updated;
+}
+
+export function setMeetingHistoryPublic(id: string, value: boolean): void {
+  state = {
+    ...state,
+    meetings: state.meetings.map((m) => (m.id === id ? { ...m, historyPublic: value } : m)),
+  };
+  persist();
 }
 
 export function useMeetings(): ZoomMeeting[] {

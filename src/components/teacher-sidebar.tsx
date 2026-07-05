@@ -1,5 +1,5 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { BarChart3, ClipboardList, LayoutDashboard, LogOut, Settings, UserRound, Users } from "lucide-react";
+import { BarChart3, ClipboardList, LayoutDashboard, LogOut, Settings, UserRound, Users, Video } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {

@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { convertToModelMessages, streamText, type UIMessage } from "ai";
-
-import { createLovableAiGatewayProvider } from "@/lib/ai-gateway.server";
+import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 
 type ChatBody = { messages?: unknown; lang?: string };
 
@@ -20,11 +19,17 @@ export const Route = createFileRoute("/api/chat")({
         if (!Array.isArray(body.messages)) {
           return new Response("Messages are required", { status: 400 });
         }
-        const key = process.env.LOVABLE_API_KEY;
-        if (!key) return new Response("Missing LOVABLE_API_KEY", { status: 500 });
+        const key = process.env.GROQ_API_KEY;
+        if (!key) {
+          return new Response("Missing GROQ_API_KEY. Please set it in your .env file.", { status: 500 });
+        }
 
-        const gateway = createLovableAiGatewayProvider(key);
-        const model = gateway("google/gemini-3-flash-preview");
+        const groq = createOpenAICompatible({
+          name: "groq",
+          baseURL: "https://api.groq.com/openai/v1",
+          apiKey: key,
+        });
+        const model = groq("llama-3.3-70b-versatile");
         const system = body.lang === "tn" ? SYSTEM_TN : SYSTEM_FR;
         const messages = body.messages as UIMessage[];
 

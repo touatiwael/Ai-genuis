@@ -1,8 +1,6 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 
-import { createLovableAiGatewayProvider } from "@/lib/ai-gateway.server";
-
 const questionSchema = z.object({
   question: z.string(),
   choices: z.array(z.string()).length(4),
@@ -21,9 +19,9 @@ export default defineTool({
   },
   annotations: { readOnlyHint: true, idempotentHint: false, openWorldHint: false },
   handler: async ({ xp, lang }) => {
-    const key = process.env.LOVABLE_API_KEY;
+    const key = process.env.GROQ_API_KEY;
     if (!key) {
-      return { content: [{ type: "text", text: "LOVABLE_API_KEY is not configured" }], isError: true };
+      return { content: [{ type: "text", text: "GROQ_API_KEY is not configured" }], isError: true };
     }
 
     const difficulty = xp < 200 ? "easy" : xp < 800 ? "medium" : xp < 2000 ? "hard" : "expert";
@@ -37,11 +35,16 @@ ${language}
 Exigences: 1 question claire, exactement 4 choix, un seul correct, explication courte. N'utilise aucun emoji.
 Réponds en JSON strict: {"question":string,"choices":[string,string,string,string],"correctIndex":0..3,"explanation":string}`;
 
-    const gateway = createLovableAiGatewayProvider(key);
+    const { createOpenAICompatible } = await import("@ai-sdk/openai-compatible");
+    const groq = createOpenAICompatible({
+      name: "groq",
+      baseURL: "https://api.groq.com/openai/v1",
+      apiKey: key,
+    });
     const { generateText, Output, NoObjectGeneratedError } = await import("ai");
     try {
       const { output } = await generateText({
-        model: gateway("google/gemini-3-flash-preview"),
+        model: groq("llama-3.3-70b-versatile"),
         output: Output.object({ schema: questionSchema }),
         prompt,
       });

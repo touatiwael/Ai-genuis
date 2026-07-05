@@ -1,8 +1,6 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 
-import { createLovableAiGatewayProvider } from "@/lib/ai-gateway.server";
-
 const SYSTEM_FR = `Tu es un tuteur socratique de mathématiques. Guide l'élève par des questions courtes, ne donne jamais la solution complète d'un coup. Utilise LaTeX pour les formules ($...$ ou $$...$$). N'utilise aucun emoji. Réponds en français.`;
 const SYSTEM_TN = `أنت تيوتور رياضيات سقراطي. عاون التلميذ باش يوصل للحل بروحه، بأسئلة قصيرة، ما تعطيهش الحل الكامل من الأول. استعمل LaTeX للصيغ. ما تستعملش أي إيموجي. جاوب بالتونسي.`;
 
@@ -17,15 +15,20 @@ export default defineTool({
   },
   annotations: { readOnlyHint: true, idempotentHint: false, openWorldHint: false },
   handler: async ({ question, lang }) => {
-    const key = process.env.LOVABLE_API_KEY;
+    const key = process.env.GROQ_API_KEY;
     if (!key) {
-      return { content: [{ type: "text", text: "LOVABLE_API_KEY is not configured" }], isError: true };
+      return { content: [{ type: "text", text: "GROQ_API_KEY is not configured" }], isError: true };
     }
-    const gateway = createLovableAiGatewayProvider(key);
+    const { createOpenAICompatible } = await import("@ai-sdk/openai-compatible");
+    const groq = createOpenAICompatible({
+      name: "groq",
+      baseURL: "https://api.groq.com/openai/v1",
+      apiKey: key,
+    });
     const { generateText } = await import("ai");
     try {
       const { text } = await generateText({
-        model: gateway("google/gemini-3-flash-preview"),
+        model: groq("llama-3.3-70b-versatile"),
         system: lang === "tn" ? SYSTEM_TN : SYSTEM_FR,
         prompt: question,
       });

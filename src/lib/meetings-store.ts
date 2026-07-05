@@ -153,7 +153,7 @@ export function updateMeeting(
   // Push a fresh notification for the updated meeting
   const notif: StudentNotification = {
     id: `n-${crypto.randomUUID()}`,
-    kind: "meeting",
+    kind: "meeting-edit",
     title: updated.title,
     message: updated.zoomUrl,
     meetingId: updated.id,

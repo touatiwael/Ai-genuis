@@ -462,7 +462,7 @@ type Ctx = {
 };
 
 const I18nContext = createContext<Ctx | null>(null);
-const STORAGE_KEY = "mg_lang";
+const STORAGE_KEY = "mg_lang_v2";
 const DEFAULT_LANG: Lang = "tn";
 
 function format(str: string, vars?: Record<string, string | number>) {

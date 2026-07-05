@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { CalendarClock, Copy, ExternalLink, Pencil, Send, Trash2, Video } from "lucide-react";
+import { CalendarClock, Copy, ExternalLink, History, Pencil, Send, Trash2, Video } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 

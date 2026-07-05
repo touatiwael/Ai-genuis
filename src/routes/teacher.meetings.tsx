@@ -1,12 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { CalendarClock, Copy, ExternalLink, Send, Trash2, Video } from "lucide-react";
-import { useMemo, useState, type FormEvent } from "react";
+import { CalendarClock, Copy, ExternalLink, Pencil, Send, Trash2, Video } from "lucide-react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -19,7 +27,13 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
-import { addMeeting, deleteMeeting, useMeetings } from "@/lib/meetings-store";
+import {
+  addMeeting,
+  deleteMeeting,
+  updateMeeting,
+  useMeetings,
+  type ZoomMeeting,
+} from "@/lib/meetings-store";
 import { CLASSES, STUDENTS } from "@/lib/teacher-data";
 
 export const Route = createFileRoute("/teacher/meetings")({
@@ -33,6 +47,7 @@ function MeetingsPage() {
   const { t, lang } = useI18n();
   const { user } = useAuth();
   const meetings = useMeetings();
+  const [editing, setEditing] = useState<ZoomMeeting | null>(null);
 
   const [className, setClassName] = useState(CLASSES[0]?.name ?? "");
   const [title, setTitle] = useState("");
@@ -216,7 +231,7 @@ function MeetingsPage() {
                 </p>
               ) : (
                 upcoming.map((m, i) => (
-                  <MeetingRow key={m.id} m={m} i={i} localeTag={localeTag} />
+                  <MeetingRow key={m.id} m={m} i={i} localeTag={localeTag} onEdit={setEditing} />
                 ))
               )}
             </CardContent>
@@ -231,13 +246,19 @@ function MeetingsPage() {
               </CardHeader>
               <CardContent className="space-y-3">
                 {past.slice(0, 6).map((m, i) => (
-                  <MeetingRow key={m.id} m={m} i={i} localeTag={localeTag} past />
+                  <MeetingRow key={m.id} m={m} i={i} localeTag={localeTag} onEdit={setEditing} past />
                 ))}
               </CardContent>
             </Card>
           )}
         </div>
       </div>
+
+      <EditMeetingDialog
+        meeting={editing}
+        onClose={() => setEditing(null)}
+        localeTag={localeTag}
+      />
     </div>
   );
 }
@@ -247,11 +268,13 @@ function MeetingRow({
   i,
   localeTag,
   past,
+  onEdit,
 }: {
-  m: ReturnType<typeof useMeetings>[number];
+  m: ZoomMeeting;
   i: number;
   localeTag: string;
   past?: boolean;
+  onEdit: (m: ZoomMeeting) => void;
 }) {
   const { t } = useI18n();
   const date = new Date(m.startsAt);
@@ -306,21 +329,194 @@ function MeetingRow({
           </a>
         </Button>
         {!past && (
-          <Button
-            size="icon"
-            variant="ghost"
-            aria-label={t("teacher.meetings.action.delete")}
-            onClick={() => {
-              if (window.confirm(t("teacher.meetings.confirm.delete"))) {
-                deleteMeeting(m.id);
-                toast.success(t("teacher.meetings.deleted"));
-              }
-            }}
-          >
-            <Trash2 className="h-4 w-4 text-destructive" />
-          </Button>
+          <>
+            <Button
+              size="icon"
+              variant="ghost"
+              aria-label={t("teacher.meetings.action.edit")}
+              onClick={() => onEdit(m)}
+            >
+              <Pencil className="h-4 w-4" />
+            </Button>
+            <Button
+              size="icon"
+              variant="ghost"
+              aria-label={t("teacher.meetings.action.delete")}
+              onClick={() => {
+                if (window.confirm(t("teacher.meetings.confirm.delete"))) {
+                  deleteMeeting(m.id);
+                  toast.success(t("teacher.meetings.deleted"));
+                }
+              }}
+            >
+              <Trash2 className="h-4 w-4 text-destructive" />
+            </Button>
+          </>
         )}
       </div>
     </motion.div>
+  );
+}
+
+function EditMeetingDialog({
+  meeting,
+  onClose,
+  localeTag: _localeTag,
+}: {
+  meeting: ZoomMeeting | null;
+  onClose: () => void;
+  localeTag: string;
+}) {
+  const { t } = useI18n();
+  const [className, setClassName] = useState("");
+  const [title, setTitle] = useState("");
+  const [startsAt, setStartsAt] = useState("");
+  const [durationMin, setDurationMin] = useState(60);
+  const [zoomUrl, setZoomUrl] = useState("");
+  const [notes, setNotes] = useState("");
+
+  const open = meeting !== null;
+
+  // Sync form when a new meeting is chosen for editing
+  useEffect(() => {
+    if (meeting) {
+      setClassName(meeting.className);
+      setTitle(meeting.title);
+      // datetime-local expects local ISO without the trailing Z
+      const d = new Date(meeting.startsAt);
+      const pad = (n: number) => String(n).padStart(2, "0");
+      const local = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      setStartsAt(local);
+      setDurationMin(meeting.durationMin);
+      setZoomUrl(meeting.zoomUrl);
+      setNotes(meeting.notes ?? "");
+    }
+  }, [meeting]);
+
+  const rosterCount = STUDENTS.filter((s) => s.className === className).length;
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!meeting) return;
+    if (!title.trim() || !startsAt || !className || !zoomUrl.trim()) {
+      toast.error(t("teacher.meetings.err.required"));
+      return;
+    }
+    if (!isZoomUrl(zoomUrl)) {
+      toast.error(t("teacher.meetings.err.zoom"));
+      return;
+    }
+    const updated = updateMeeting(meeting.id, {
+      title: title.trim(),
+      className,
+      startsAt: new Date(startsAt).toISOString(),
+      durationMin: Number(durationMin) || 60,
+      zoomUrl: zoomUrl.trim(),
+      notes: notes.trim() || undefined,
+    });
+    if (updated) {
+      toast.success(
+        t("teacher.meetings.updated", { title: updated.title, n: rosterCount }),
+        { description: t("teacher.meetings.toast.desc") },
+      );
+    }
+    onClose();
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle className="font-display">
+            {t("teacher.meetings.edit.title")}
+          </DialogTitle>
+          <DialogDescription>{t("teacher.meetings.edit.desc")}</DialogDescription>
+        </DialogHeader>
+        <form onSubmit={submit} className="space-y-4">
+          <div className="space-y-2">
+            <Label>{t("teacher.meetings.field.class")}</Label>
+            <Select value={className} onValueChange={setClassName}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {CLASSES.map((c) => (
+                  <SelectItem key={c.id} value={c.name}>
+                    {c.name} ({c.studentCount})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="edit-title">{t("teacher.meetings.field.title")}</Label>
+            <Input
+              id="edit-title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-2">
+              <Label htmlFor="edit-when">{t("teacher.meetings.field.when")}</Label>
+              <Input
+                id="edit-when"
+                type="datetime-local"
+                value={startsAt}
+                onChange={(e) => setStartsAt(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="edit-dur">{t("teacher.meetings.field.duration")}</Label>
+              <Input
+                id="edit-dur"
+                type="number"
+                min={15}
+                max={240}
+                step={15}
+                value={durationMin}
+                onChange={(e) => setDurationMin(Number(e.target.value))}
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="edit-url">{t("teacher.meetings.field.zoom")}</Label>
+            <Input
+              id="edit-url"
+              type="url"
+              value={zoomUrl}
+              onChange={(e) => setZoomUrl(e.target.value)}
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="edit-notes">{t("teacher.meetings.field.notes")}</Label>
+            <Textarea
+              id="edit-notes"
+              rows={3}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+            />
+          </div>
+
+          <div className="rounded-md border border-border/60 bg-surface/40 p-3 text-xs text-muted-foreground">
+            {t("teacher.meetings.will_notify", { n: rosterCount })}
+          </div>
+
+          <DialogFooter className="gap-2">
+            <Button type="button" variant="outline" onClick={onClose}>
+              {t("teacher.meetings.edit.cancel")}
+            </Button>
+            <Button type="submit" className="gap-2">
+              <Send className="h-4 w-4" />
+              {t("teacher.meetings.edit.submit")}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }

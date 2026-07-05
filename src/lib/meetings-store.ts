@@ -100,6 +100,41 @@ export function deleteMeeting(id: string) {
   persist();
 }
 
+export function updateMeeting(
+  id: string,
+  updates: Partial<Omit<ZoomMeeting, "id" | "createdAt">>,
+): ZoomMeeting | null {
+  const current = state.meetings.find((m) => m.id === id);
+  if (!current) return null;
+  const updated: ZoomMeeting = { ...current, ...updates };
+
+  const nextByClass = { ...state.notifsByClass };
+  // Remove old notification (class may have changed)
+  nextByClass[current.className] = (nextByClass[current.className] ?? []).filter(
+    (n) => n.meetingId !== id,
+  );
+  // Push a fresh notification for the updated meeting
+  const notif: StudentNotification = {
+    id: `n-${crypto.randomUUID()}`,
+    kind: "meeting",
+    title: updated.title,
+    message: updated.zoomUrl,
+    meetingId: updated.id,
+    className: updated.className,
+    ts: Date.now(),
+    read: false,
+  };
+  const existing = nextByClass[updated.className] ?? [];
+  nextByClass[updated.className] = [notif, ...existing];
+
+  state = {
+    meetings: state.meetings.map((m) => (m.id === id ? updated : m)),
+    notifsByClass: nextByClass,
+  };
+  persist();
+  return updated;
+}
+
 export function useMeetings(): ZoomMeeting[] {
   return useSyncExternalStore(
     subscribe,

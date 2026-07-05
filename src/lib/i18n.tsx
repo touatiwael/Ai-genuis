@@ -118,6 +118,15 @@ const dictionaries: Record<Lang, Dict> = {
     "tutor.export_error": "Impossible d'exporter la conversation.",
     "tutor.export_user": "Élève",
     "tutor.export_ai": "Tuteur IA",
+    "tutor.exercise_badge": "Exercice",
+    "tutor.copy": "Copier",
+    "tutor.copied": "Exercice copié",
+    "tutor.similar": "Exercice similaire",
+    "tutor.similar_prompt": "Génère-moi un exercice similaire à celui-ci, du même niveau de difficulté, mais avec des valeurs et un contexte différents. Donne uniquement l'énoncé.",
+    "tutor.correction": "Correction",
+    "tutor.correction_prompt": "Donne-moi la correction complète et détaillée de l'exercice précédent, étape par étape, avec la réponse finale clairement indiquée.",
+    "tutor.download_exercise": "Télécharger",
+    "tutor.exercise_pdf_title": "Exercice",
 
     // Overview / dashboard
     "overview.tag": "Vue d'ensemble",

@@ -126,6 +126,58 @@ function TutorLayout({ activeId, setActiveId, threads, lang, t }: LayoutProps) {
     }
   };
 
+  const exportPdf = async () => {
+    if (messages.length === 0) {
+      toast.error(t("tutor.export_empty"));
+      return;
+    }
+    const { jsPDF } = await import("jspdf");
+    const doc = new jsPDF({ unit: "pt", format: "a4" });
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const margin = 40;
+    const maxWidth = pageWidth - margin * 2;
+    let y = margin;
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(16);
+    doc.text(t("tutor.title"), margin, y);
+    y += 20;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+    doc.setTextColor(120);
+    doc.text(new Date().toLocaleString(), margin, y);
+    y += 20;
+    doc.setTextColor(0);
+
+    for (const m of messages) {
+      const text = m.parts.map((p) => (p.type === "text" ? p.text : "")).join("").trim();
+      if (!text) continue;
+      const label = m.role === "user" ? t("tutor.export_user") : t("tutor.export_ai");
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(11);
+      doc.setTextColor(m.role === "user" ? 30 : 90);
+      if (y > pageHeight - margin) { doc.addPage(); y = margin; }
+      doc.text(`${label}:`, margin, y);
+      y += 14;
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(11);
+      doc.setTextColor(0);
+      const lines = doc.splitTextToSize(text, maxWidth) as string[];
+      for (const line of lines) {
+        if (y > pageHeight - margin) { doc.addPage(); y = margin; }
+        doc.text(line, margin, y);
+        y += 14;
+      }
+      y += 8;
+    }
+
+    const thread = getThread(activeId);
+    const slug = (thread?.title || "conversation").replace(/[^a-z0-9-_]+/gi, "-").slice(0, 40);
+    doc.save(`mathgenius-tutor-${slug}.pdf`);
+    toast.success(t("tutor.export_done"));
+  };
+
   return (
     <div className="mx-auto grid h-[calc(100vh-3.5rem)] max-w-6xl grid-cols-1 gap-4 px-4 py-4 md:grid-cols-[16rem_1fr]">
       <aside className="hidden min-h-0 flex-col rounded-xl border border-border/60 bg-surface/40 md:flex">

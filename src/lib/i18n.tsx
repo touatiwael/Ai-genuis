@@ -118,6 +118,15 @@ const dictionaries: Record<Lang, Dict> = {
     "tutor.export_error": "Impossible d'exporter la conversation.",
     "tutor.export_user": "Élève",
     "tutor.export_ai": "Tuteur IA",
+    "tutor.exercise_badge": "Exercice",
+    "tutor.copy": "Copier",
+    "tutor.copied": "Exercice copié",
+    "tutor.similar": "Exercice similaire",
+    "tutor.similar_prompt": "Génère-moi un exercice similaire à celui-ci, du même niveau de difficulté, mais avec des valeurs et un contexte différents. Donne uniquement l'énoncé.",
+    "tutor.correction": "Correction",
+    "tutor.correction_prompt": "Donne-moi la correction complète et détaillée de l'exercice précédent, étape par étape, avec la réponse finale clairement indiquée.",
+    "tutor.download_exercise": "Télécharger",
+    "tutor.exercise_pdf_title": "Exercice",
 
     // Overview / dashboard
     "overview.tag": "Vue d'ensemble",
@@ -515,6 +524,15 @@ const dictionaries: Record<Lang, Dict> = {
     "tutor.export_error": "ما نجمتش نصدّر المحادثة.",
     "tutor.export_user": "التلميذ",
     "tutor.export_ai": "التيوتور",
+    "tutor.exercise_badge": "تمرين",
+    "tutor.copy": "انسخ",
+    "tutor.copied": "التمرين تنسخ",
+    "tutor.similar": "تمرين مشابه",
+    "tutor.similar_prompt": "اعطيني تمرين مشابه لهذا، بنفس مستوى الصعوبة، أما بأرقام وسياق مختلفين. اعطيني كان نص التمرين.",
+    "tutor.correction": "الحل",
+    "tutor.correction_prompt": "اعطيني الحل الكامل والمفصّل متاع التمرين اللي فات، خطوة خطوة، مع الجواب النهائي بالواضح.",
+    "tutor.download_exercise": "نزّل",
+    "tutor.exercise_pdf_title": "تمرين",
 
     // Overview / dashboard
     "overview.tag": "نظرة عامة",

@@ -2,7 +2,7 @@ import { useChat } from "@ai-sdk/react";
 import { createFileRoute } from "@tanstack/react-router";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { motion } from "framer-motion";
-import { Download, MessageSquarePlus, Paperclip, Send, Sparkles, Trash2, X } from "lucide-react";
+import { Copy, Download, FileDown, MessageSquarePlus, Paperclip, RefreshCw, Send, Sparkles, Trash2, Wand2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -151,7 +151,7 @@ function TutorLayout({ activeId, setActiveId, threads, lang, t }: LayoutProps) {
     doc.setTextColor(0);
 
     for (const m of messages) {
-      const text = m.parts.map((p) => (p.type === "text" ? p.text : "")).join("").trim();
+      const text = m.parts.map((p) => (p.type === "text" ? p.text : "")).join("").replace(/^\s*\[EXERCISE\]\s*/i, "").trim();
       if (!text) continue;
       const label = m.role === "user" ? t("tutor.export_user") : t("tutor.export_ai");
       doc.setFont("helvetica", "bold");
@@ -254,9 +254,11 @@ function TutorLayout({ activeId, setActiveId, threads, lang, t }: LayoutProps) {
 
         <div ref={scrollRef} className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
           {messages.map((m) => {
-            const text = m.parts
+            const rawText = m.parts
               .map((p) => (p.type === "text" ? p.text : ""))
               .join("");
+            const isExercise = m.role === "assistant" && /^\s*\[EXERCISE\]/i.test(rawText);
+            const text = isExercise ? rawText.replace(/^\s*\[EXERCISE\]\s*/i, "") : rawText;
             return (
               <motion.div
                 key={m.id}
@@ -269,15 +271,32 @@ function TutorLayout({ activeId, setActiveId, threads, lang, t }: LayoutProps) {
                     <Sparkles className="h-4 w-4" />
                   </div>
                 )}
-                <div
-                  className={cn(
-                    "max-w-[80%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-relaxed",
-                    m.role === "user"
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-surface/70 ring-1 ring-border/60",
+                <div className={cn("flex max-w-[80%] flex-col gap-2", m.role === "user" && "items-end")}>
+                  <div
+                    className={cn(
+                      "whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-relaxed",
+                      m.role === "user"
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-surface/70 ring-1 ring-border/60",
+                    )}
+                  >
+                    {isExercise && (
+                      <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-primary/15 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-primary ring-1 ring-primary/30">
+                        <Wand2 className="h-3 w-3" />
+                        {t("tutor.exercise_badge")}
+                      </div>
+                    )}
+                    {isExercise ? <div>{text}</div> : text}
+                  </div>
+                  {isExercise && (
+                    <ExerciseActions
+                      text={text}
+                      t={t}
+                      onSimilar={() => send(t("tutor.similar_prompt"))}
+                      onCorrection={() => send(t("tutor.correction_prompt"))}
+                      busy={busy}
+                    />
                   )}
-                >
-                  {text}
                 </div>
               </motion.div>
             );
@@ -367,6 +386,82 @@ function TutorLayout({ activeId, setActiveId, threads, lang, t }: LayoutProps) {
           </div>
         </form>
       </Card>
+    </div>
+  );
+}
+
+
+interface ExerciseActionsProps {
+  text: string;
+  t: (k: string, v?: Record<string, string | number>) => string;
+  onSimilar: () => void;
+  onCorrection: () => void;
+  busy: boolean;
+}
+
+function ExerciseActions({ text, t, onSimilar, onCorrection, busy }: ExerciseActionsProps) {
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success(t("tutor.copied"));
+    } catch {
+      toast.error(t("tutor.export_error"));
+    }
+  };
+
+  const downloadPdf = async () => {
+    try {
+      const { jsPDF } = await import("jspdf");
+      const doc = new jsPDF({ unit: "pt", format: "a4" });
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const margin = 40;
+      const maxWidth = pageWidth - margin * 2;
+      let y = margin;
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(16);
+      doc.text(t("tutor.exercise_pdf_title"), margin, y);
+      y += 20;
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      doc.setTextColor(120);
+      doc.text(new Date().toLocaleString(), margin, y);
+      y += 20;
+      doc.setTextColor(0);
+      doc.setFontSize(11);
+      const lines = doc.splitTextToSize(text, maxWidth) as string[];
+      for (const line of lines) {
+        if (y > pageHeight - margin) { doc.addPage(); y = margin; }
+        doc.text(line, margin, y);
+        y += 14;
+      }
+      const fileName = `mathgenius-exercise-${Date.now()}.pdf`;
+      doc.save(fileName);
+      toast.success(t("tutor.export_done"), { description: fileName });
+    } catch (err) {
+      console.error(err);
+      toast.error(t("tutor.export_error"));
+    }
+  };
+
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      <Button size="sm" variant="outline" onClick={copy} className="h-7 gap-1 px-2 text-xs">
+        <Copy className="h-3 w-3" />
+        {t("tutor.copy")}
+      </Button>
+      <Button size="sm" variant="outline" onClick={onSimilar} disabled={busy} className="h-7 gap-1 px-2 text-xs">
+        <RefreshCw className="h-3 w-3" />
+        {t("tutor.similar")}
+      </Button>
+      <Button size="sm" variant="outline" onClick={onCorrection} disabled={busy} className="h-7 gap-1 px-2 text-xs">
+        <Wand2 className="h-3 w-3" />
+        {t("tutor.correction")}
+      </Button>
+      <Button size="sm" variant="outline" onClick={downloadPdf} className="h-7 gap-1 px-2 text-xs">
+        <FileDown className="h-3 w-3" />
+        {t("tutor.download_exercise")}
+      </Button>
     </div>
   );
 }

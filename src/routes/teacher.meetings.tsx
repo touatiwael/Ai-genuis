@@ -231,7 +231,7 @@ function MeetingsPage() {
                 </p>
               ) : (
                 upcoming.map((m, i) => (
-                  <MeetingRow key={m.id} m={m} i={i} localeTag={localeTag} />
+                  <MeetingRow key={m.id} m={m} i={i} localeTag={localeTag} onEdit={setEditing} />
                 ))
               )}
             </CardContent>

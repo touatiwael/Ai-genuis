@@ -1,12 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { CalendarClock, Copy, ExternalLink, Send, Trash2, Video } from "lucide-react";
+import { CalendarClock, Copy, ExternalLink, Pencil, Send, Trash2, Video } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -19,7 +27,13 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
-import { addMeeting, deleteMeeting, useMeetings } from "@/lib/meetings-store";
+import {
+  addMeeting,
+  deleteMeeting,
+  updateMeeting,
+  useMeetings,
+  type ZoomMeeting,
+} from "@/lib/meetings-store";
 import { CLASSES, STUDENTS } from "@/lib/teacher-data";
 
 export const Route = createFileRoute("/teacher/meetings")({

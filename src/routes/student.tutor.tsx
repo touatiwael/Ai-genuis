@@ -331,10 +331,11 @@ function TutorLayout({ activeId, setActiveId, threads, lang, t }: LayoutProps) {
             <Button
               type="button"
               size="icon"
-              variant="ghost"
+              variant="outline"
               onClick={() => fileInputRef.current?.click()}
               aria-label={t("tutor.attach")}
               title={t("tutor.attach")}
+              className="shrink-0 border-primary/40 text-primary hover:bg-primary/10"
             >
               <Paperclip className="h-4 w-4" />
             </Button>
@@ -346,13 +347,14 @@ function TutorLayout({ activeId, setActiveId, threads, lang, t }: LayoutProps) {
               }}
               placeholder={t("tutor.placeholder")}
               rows={1}
-              className="min-h-[44px] resize-none text-sm"
+              className="min-h-[44px] flex-1 resize-none text-sm"
             />
             <Button
               type="submit"
               size="icon"
               disabled={(!input.trim() && attachments.length === 0) || busy}
               aria-label={t("tutor.send")}
+              className="shrink-0"
             >
               <Send className="h-4 w-4" />
             </Button>

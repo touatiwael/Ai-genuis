@@ -171,7 +171,7 @@ function MeetingsPage() {
                   type="url"
                   value={zoomUrl}
                   onChange={(e) => setZoomUrl(e.target.value)}
-                  placeholder="https://us02web.zoom.us/j/…"
+                  placeholder="https://…"
                 />
               </div>
 

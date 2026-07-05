@@ -390,6 +390,82 @@ function TutorLayout({ activeId, setActiveId, threads, lang, t }: LayoutProps) {
   );
 }
 
+
+interface ExerciseActionsProps {
+  text: string;
+  t: (k: string, v?: Record<string, string | number>) => string;
+  onSimilar: () => void;
+  onCorrection: () => void;
+  busy: boolean;
+}
+
+function ExerciseActions({ text, t, onSimilar, onCorrection, busy }: ExerciseActionsProps) {
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success(t("tutor.copied"));
+    } catch {
+      toast.error(t("tutor.export_error"));
+    }
+  };
+
+  const downloadPdf = async () => {
+    try {
+      const { jsPDF } = await import("jspdf");
+      const doc = new jsPDF({ unit: "pt", format: "a4" });
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const margin = 40;
+      const maxWidth = pageWidth - margin * 2;
+      let y = margin;
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(16);
+      doc.text(t("tutor.exercise_pdf_title"), margin, y);
+      y += 20;
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      doc.setTextColor(120);
+      doc.text(new Date().toLocaleString(), margin, y);
+      y += 20;
+      doc.setTextColor(0);
+      doc.setFontSize(11);
+      const lines = doc.splitTextToSize(text, maxWidth) as string[];
+      for (const line of lines) {
+        if (y > pageHeight - margin) { doc.addPage(); y = margin; }
+        doc.text(line, margin, y);
+        y += 14;
+      }
+      const fileName = `mathgenius-exercise-${Date.now()}.pdf`;
+      doc.save(fileName);
+      toast.success(t("tutor.export_done"), { description: fileName });
+    } catch (err) {
+      console.error(err);
+      toast.error(t("tutor.export_error"));
+    }
+  };
+
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      <Button size="sm" variant="outline" onClick={copy} className="h-7 gap-1 px-2 text-xs">
+        <Copy className="h-3 w-3" />
+        {t("tutor.copy")}
+      </Button>
+      <Button size="sm" variant="outline" onClick={onSimilar} disabled={busy} className="h-7 gap-1 px-2 text-xs">
+        <RefreshCw className="h-3 w-3" />
+        {t("tutor.similar")}
+      </Button>
+      <Button size="sm" variant="outline" onClick={onCorrection} disabled={busy} className="h-7 gap-1 px-2 text-xs">
+        <Wand2 className="h-3 w-3" />
+        {t("tutor.correction")}
+      </Button>
+      <Button size="sm" variant="outline" onClick={downloadPdf} className="h-7 gap-1 px-2 text-xs">
+        <FileDown className="h-3 w-3" />
+        {t("tutor.download_exercise")}
+      </Button>
+    </div>
+  );
+}
+
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;

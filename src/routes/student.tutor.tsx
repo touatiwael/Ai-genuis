@@ -6,6 +6,7 @@ import { Copy, Download, FileDown, MessageSquarePlus, Paperclip, RefreshCw, Send
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { MathText } from "@/components/math-text";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";

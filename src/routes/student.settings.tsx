@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { addReport } from "@/lib/admin-store";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 
@@ -48,6 +49,13 @@ function SettingsPage() {
   const sendReport = (e: React.FormEvent) => {
     e.preventDefault();
     if (!subject.trim() || !message.trim()) return;
+    addReport({
+      fromName: user?.displayName ?? "Student",
+      fromEmail: user?.email ?? "unknown",
+      fromRole: "student",
+      subject: subject.trim(),
+      message: message.trim(),
+    });
     toast.success(t("settings.report.sent"));
     setSubject(""); setMessage("");
   };

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AdminSidebar } from "@/components/admin-sidebar";
 import { PrefsToggle } from "@/components/prefs-toggle";
+import { AdminNotificationBell } from "@/components/admin-notifications";
 import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/admin")({
@@ -32,6 +33,7 @@ function AdminLayout() {
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-success" />
                 Operational
               </div>
+              <AdminNotificationBell />
               <PrefsToggle />
               <Button
                 variant="ghost"

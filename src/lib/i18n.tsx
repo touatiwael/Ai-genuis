@@ -108,6 +108,10 @@ const dictionaries: Record<Lang, Dict> = {
     "tutor.send": "Envoyer",
     "tutor.thinking": "Réflexion…",
     "tutor.delete": "Supprimer",
+    "tutor.attach": "Joindre un fichier",
+    "tutor.remove_file": "Retirer",
+    "tutor.file_too_large": "Fichier trop lourd (max 10 Mo).",
+    "tutor.files_attached": "{n} fichier(s) joint(s)",
 
     // Overview / dashboard
     "overview.tag": "Vue d'ensemble",
@@ -432,6 +436,10 @@ const dictionaries: Record<Lang, Dict> = {
     "tutor.send": "ابعث",
     "tutor.thinking": "قاعد نفكّر…",
     "tutor.delete": "امسح",
+    "tutor.attach": "زيد فايل",
+    "tutor.remove_file": "نحّي",
+    "tutor.file_too_large": "الفايل كبير برشا (أقصى 10 ميغا).",
+    "tutor.files_attached": "{n} فايل(ات) مرفقين",
 
     // Overview / dashboard
     "overview.tag": "نظرة عامة",

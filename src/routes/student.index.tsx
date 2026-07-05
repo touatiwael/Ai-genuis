@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { ArrowRight, BookOpen, Dumbbell, Flame, Sparkles, Target, Trophy } from "lucide-react";
+import { ArrowRight, BookOpen, Dumbbell, ExternalLink, Flame, Sparkles, Target, Trophy, Video } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,6 +10,8 @@ import { MathBlock } from "@/components/math";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { LESSONS, TOPIC_MASTERY, WEEKLY_ACTIVITY } from "@/lib/student-data";
+import { useUpcomingMeetingsForClasses } from "@/lib/meetings-store";
+import { CLASSES } from "@/lib/teacher-data";
 
 export const Route = createFileRoute("/student/")({
   head: () => ({
@@ -28,6 +30,7 @@ function StudentOverview() {
   const inProgress = LESSONS.filter((l) => l.progress > 0 && l.progress < 1);
   const nextLesson = inProgress[0] ?? LESSONS.find((l) => l.progress === 0) ?? LESSONS[0];
   const maxXp = Math.max(...WEEKLY_ACTIVITY.map((d) => d.xp));
+  const upcomingMeetings = useUpcomingMeetingsForClasses(CLASSES.map((c) => c.name)).slice(0, 3);
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-8">
@@ -49,6 +52,53 @@ function StudentOverview() {
         <StatCard icon={Target} label={t("overview.stat.weekly")} value={weeklyXp.toLocaleString()} tone="success" />
         <StatCard icon={BookOpen} label={t("overview.stat.lessons")} value={String(LESSONS.filter((l) => l.progress === 1).length)} suffix={`/ ${LESSONS.length}`} tone="primary" />
       </div>
+
+      {upcomingMeetings.length > 0 && (
+        <Card className="mt-8 border-primary/30 bg-surface/60">
+          <CardHeader>
+            <div className="flex items-start gap-3">
+              <div className="grid h-10 w-10 place-items-center rounded-lg bg-primary/15 text-primary">
+                <Video className="h-5 w-5" />
+              </div>
+              <div>
+                <CardTitle className="font-display">{t("student.meetings.title")}</CardTitle>
+                <CardDescription>{t("student.meetings.desc")}</CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {upcomingMeetings.map((m) => {
+              const d = new Date(m.startsAt);
+              const when = d.toLocaleString(undefined, {
+                weekday: "short",
+                month: "short",
+                day: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+              });
+              return (
+                <div
+                  key={m.id}
+                  className="flex flex-wrap items-center gap-3 rounded-lg border border-border/60 bg-background/40 p-3"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold">{m.title}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {m.className} · {when} · {m.durationMin} {t("student.meetings.min")}
+                    </p>
+                  </div>
+                  <Button asChild size="sm" className="gap-1.5">
+                    <a href={m.zoomUrl} target="_blank" rel="noreferrer">
+                      <ExternalLink className="h-3.5 w-3.5" />
+                      {t("student.meetings.join")}
+                    </a>
+                  </Button>
+                </div>
+              );
+            })}
+          </CardContent>
+        </Card>
+      )}
 
       <div className="mt-8 grid gap-6 lg:grid-cols-3">
         <Card className="border-primary/30 bg-surface/60 shadow-glow lg:col-span-2">

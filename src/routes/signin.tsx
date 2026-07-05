@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "sonner";
 import { dashboardPathForRole, useAuth } from "@/lib/auth";
+import { isEmailBlocked } from "@/lib/admin-store";
 import { SocialAuth } from "@/components/social-auth";
 import { useI18n } from "@/lib/i18n";
 
@@ -34,6 +35,10 @@ function SignIn() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!email || !password) return;
+    if (isEmailBlocked(email)) {
+      navigate({ to: "/blocked", search: { email } });
+      return;
+    }
     setBusy(true);
     try {
       const u = await signIn(email, password);

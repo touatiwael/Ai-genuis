@@ -1,5 +1,5 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { BarChart3, ClipboardList, LayoutDashboard, LogOut, Settings, UserRound, Users } from "lucide-react";
+import { BarChart3, ClipboardList, LayoutDashboard, LogOut, Settings, UserRound, Users, Video } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -42,6 +42,7 @@ export function TeacherSidebar() {
     { title: t("teacher.sidebar.overview"), url: "/teacher", icon: LayoutDashboard },
     { title: t("teacher.sidebar.classes"), url: "/teacher/classes", icon: Users },
     { title: t("teacher.sidebar.assignments"), url: "/teacher/assignments", icon: ClipboardList },
+    { title: t("teacher.sidebar.meetings"), url: "/teacher/meetings", icon: Video },
     { title: t("teacher.sidebar.analytics"), url: "/teacher/analytics", icon: BarChart3 },
   ];
 

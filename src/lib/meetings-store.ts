@@ -1,5 +1,14 @@
 import { useSyncExternalStore } from "react";
 
+export type MeetingField = "title" | "className" | "startsAt" | "durationMin" | "zoomUrl" | "notes";
+
+export interface MeetingRevision {
+  id: string;
+  ts: number;
+  editedByEmail?: string;
+  changes: Array<{ field: MeetingField; from: string; to: string }>;
+}
+
 export interface ZoomMeeting {
   id: string;
   title: string;
@@ -10,6 +19,7 @@ export interface ZoomMeeting {
   notes?: string;
   createdAt: number;
   createdByEmail?: string;
+  revisions?: MeetingRevision[];
 }
 
 export interface StudentNotification {
@@ -103,10 +113,36 @@ export function deleteMeeting(id: string) {
 export function updateMeeting(
   id: string,
   updates: Partial<Omit<ZoomMeeting, "id" | "createdAt">>,
+  editedByEmail?: string,
 ): ZoomMeeting | null {
   const current = state.meetings.find((m) => m.id === id);
   if (!current) return null;
-  const updated: ZoomMeeting = { ...current, ...updates };
+  const merged: ZoomMeeting = { ...current, ...updates };
+
+  // Compute diff for revision history
+  const fields: MeetingField[] = ["title", "className", "startsAt", "durationMin", "zoomUrl", "notes"];
+  const changes: MeetingRevision["changes"] = [];
+  for (const f of fields) {
+    const before = (current as unknown as Record<string, unknown>)[f];
+    const after = (merged as unknown as Record<string, unknown>)[f];
+    if ((before ?? "") !== (after ?? "")) {
+      changes.push({ field: f, from: String(before ?? ""), to: String(after ?? "") });
+    }
+  }
+  const updated: ZoomMeeting = changes.length
+    ? {
+        ...merged,
+        revisions: [
+          {
+            id: `r-${crypto.randomUUID()}`,
+            ts: Date.now(),
+            editedByEmail,
+            changes,
+          },
+          ...(current.revisions ?? []),
+        ],
+      }
+    : merged;
 
   const nextByClass = { ...state.notifsByClass };
   // Remove old notification (class may have changed)

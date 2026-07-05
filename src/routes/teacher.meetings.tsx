@@ -277,6 +277,7 @@ function MeetingRow({
   onEdit: (m: ZoomMeeting) => void;
 }) {
   const { t } = useI18n();
+  const [showHistory, setShowHistory] = useState(false);
   const date = new Date(m.startsAt);
   const when = date.toLocaleString(localeTag, {
     weekday: "short",
@@ -285,6 +286,7 @@ function MeetingRow({
     hour: "2-digit",
     minute: "2-digit",
   });
+  const revisions = m.revisions ?? [];
 
   return (
     <motion.div
@@ -302,6 +304,11 @@ function MeetingRow({
           <Badge variant="outline" className="text-[10px]">
             {m.className}
           </Badge>
+          {revisions.length > 0 && (
+            <Badge variant="secondary" className="text-[10px]">
+              {t("teacher.meetings.history.edits", { n: revisions.length })}
+            </Badge>
+          )}
         </div>
         <p className="mt-0.5 text-xs text-muted-foreground">
           {when} · {m.durationMin} {t("teacher.meetings.min")}
@@ -310,6 +317,48 @@ function MeetingRow({
         <p dir="ltr" className="mt-2 truncate font-mono text-xs text-primary">
           {m.zoomUrl}
         </p>
+
+        {revisions.length > 0 && (
+          <div className="mt-3">
+            <button
+              type="button"
+              onClick={() => setShowHistory((v) => !v)}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+            >
+              <History className="h-3.5 w-3.5" />
+              {showHistory ? t("teacher.meetings.history.hide") : t("teacher.meetings.history.show")}
+            </button>
+            {showHistory && (
+              <ol className="mt-2 space-y-2 border-l border-border/60 pl-3">
+                {revisions.map((rev) => (
+                  <li key={rev.id} className="text-xs">
+                    <p className="text-muted-foreground">
+                      {new Date(rev.ts).toLocaleString(localeTag, {
+                        month: "short",
+                        day: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                      {rev.editedByEmail ? ` · ${rev.editedByEmail}` : ""}
+                    </p>
+                    <ul className="mt-1 space-y-0.5">
+                      {rev.changes.map((c, idx) => (
+                        <li key={idx} className="text-foreground/80">
+                          <span className="font-medium">
+                            {t(`teacher.meetings.history.field.${c.field}`)}:
+                          </span>{" "}
+                          <span className="text-muted-foreground line-through">{c.from || "—"}</span>
+                          {" → "}
+                          <span>{c.to || "—"}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+        )}
       </div>
       <div className="flex shrink-0 items-center gap-1">
         <Button
@@ -357,6 +406,7 @@ function MeetingRow({
     </motion.div>
   );
 }
+
 
 function EditMeetingDialog({
   meeting,

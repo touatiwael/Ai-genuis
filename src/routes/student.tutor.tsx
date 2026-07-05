@@ -400,38 +400,21 @@ function ExerciseActions({ text, t, onSimilar, onCorrection, busy }: ExerciseAct
 
   const downloadPdf = async () => {
     try {
-      const { jsPDF } = await import("jspdf");
-      const doc = new jsPDF({ unit: "pt", format: "a4" });
-      const pageWidth = doc.internal.pageSize.getWidth();
-      const pageHeight = doc.internal.pageSize.getHeight();
-      const margin = 40;
-      const maxWidth = pageWidth - margin * 2;
-      let y = margin;
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(16);
-      doc.text(t("tutor.exercise_pdf_title"), margin, y);
-      y += 20;
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(10);
-      doc.setTextColor(120);
-      doc.text(new Date().toLocaleString(), margin, y);
-      y += 20;
-      doc.setTextColor(0);
-      doc.setFontSize(11);
-      const lines = doc.splitTextToSize(text, maxWidth) as string[];
-      for (const line of lines) {
-        if (y > pageHeight - margin) { doc.addPage(); y = margin; }
-        doc.text(line, margin, y);
-        y += 14;
-      }
+      const { exportBlocksToPdf } = await import("@/lib/pdf-export");
       const fileName = `mathgenius-exercise-${Date.now()}.pdf`;
-      doc.save(fileName);
+      await exportBlocksToPdf({
+        title: t("tutor.exercise_pdf_title"),
+        subtitle: new Date().toLocaleString(),
+        blocks: [{ text }],
+        fileName,
+      });
       toast.success(t("tutor.export_done"), { description: fileName });
     } catch (err) {
       console.error(err);
       toast.error(t("tutor.export_error"));
     }
   };
+
 
   return (
     <div className="flex flex-wrap gap-1.5">

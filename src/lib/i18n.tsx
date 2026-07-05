@@ -377,6 +377,15 @@ const dictionaries: Record<Lang, Dict> = {
     "teacher.meetings.updated": "« {title} » mise à jour — {n} élèves renotifiés",
     "teacher.meetings.confirm.delete": "Supprimer cette session et annuler la notification ?",
     "teacher.meetings.deleted": "Session supprimée",
+    "teacher.meetings.history.show": "Voir l'historique des modifications",
+    "teacher.meetings.history.hide": "Masquer l'historique",
+    "teacher.meetings.history.edits": "{n} modification(s)",
+    "teacher.meetings.history.field.title": "Titre",
+    "teacher.meetings.history.field.className": "Classe",
+    "teacher.meetings.history.field.startsAt": "Date & heure",
+    "teacher.meetings.history.field.durationMin": "Durée (min)",
+    "teacher.meetings.history.field.zoomUrl": "Lien Zoom",
+    "teacher.meetings.history.field.notes": "Notes",
 
     // Student — upcoming Zoom
     "student.meetings.title": "Prochaines sessions Zoom",

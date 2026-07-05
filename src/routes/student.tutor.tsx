@@ -174,8 +174,14 @@ function TutorLayout({ activeId, setActiveId, threads, lang, t }: LayoutProps) {
 
     const thread = getThread(activeId);
     const slug = (thread?.title || "conversation").replace(/[^a-z0-9-_]+/gi, "-").slice(0, 40);
-    doc.save(`mathgenius-tutor-${slug}.pdf`);
-    toast.success(t("tutor.export_done"));
+    const fileName = `mathgenius-tutor-${slug}.pdf`;
+    try {
+      doc.save(fileName);
+      toast.success(t("tutor.export_done"), { description: fileName });
+    } catch (err) {
+      toast.error(t("tutor.export_error"));
+      console.error(err);
+    }
   };
 
   return (

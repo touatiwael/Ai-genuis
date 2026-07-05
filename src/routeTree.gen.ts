@@ -21,6 +21,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as TeacherIndexRouteImport } from './routes/teacher.index'
 import { Route as StudentIndexRouteImport } from './routes/student.index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as TeacherSettingsRouteImport } from './routes/teacher.settings'
+import { Route as TeacherProfileRouteImport } from './routes/teacher.profile'
 import { Route as TeacherClassesRouteImport } from './routes/teacher.classes'
 import { Route as TeacherAssignmentsRouteImport } from './routes/teacher.assignments'
 import { Route as TeacherAnalyticsRouteImport } from './routes/teacher.analytics'
@@ -97,6 +99,16 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AdminRoute,
+} as any)
+const TeacherSettingsRoute = TeacherSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => TeacherRoute,
+} as any)
+const TeacherProfileRoute = TeacherProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => TeacherRoute,
 } as any)
 const TeacherClassesRoute = TeacherClassesRouteImport.update({
   id: '/classes',
@@ -207,6 +219,8 @@ export interface FileRoutesByFullPath {
   '/teacher/analytics': typeof TeacherAnalyticsRoute
   '/teacher/assignments': typeof TeacherAssignmentsRoute
   '/teacher/classes': typeof TeacherClassesRoute
+  '/teacher/profile': typeof TeacherProfileRoute
+  '/teacher/settings': typeof TeacherSettingsRoute
   '/admin/': typeof AdminIndexRoute
   '/student/': typeof StudentIndexRoute
   '/teacher/': typeof TeacherIndexRoute
@@ -234,6 +248,8 @@ export interface FileRoutesByTo {
   '/teacher/analytics': typeof TeacherAnalyticsRoute
   '/teacher/assignments': typeof TeacherAssignmentsRoute
   '/teacher/classes': typeof TeacherClassesRoute
+  '/teacher/profile': typeof TeacherProfileRoute
+  '/teacher/settings': typeof TeacherSettingsRoute
   '/admin': typeof AdminIndexRoute
   '/student': typeof StudentIndexRoute
   '/teacher': typeof TeacherIndexRoute
@@ -265,6 +281,8 @@ export interface FileRoutesById {
   '/teacher/analytics': typeof TeacherAnalyticsRoute
   '/teacher/assignments': typeof TeacherAssignmentsRoute
   '/teacher/classes': typeof TeacherClassesRoute
+  '/teacher/profile': typeof TeacherProfileRoute
+  '/teacher/settings': typeof TeacherSettingsRoute
   '/admin/': typeof AdminIndexRoute
   '/student/': typeof StudentIndexRoute
   '/teacher/': typeof TeacherIndexRoute
@@ -297,6 +315,8 @@ export interface FileRouteTypes {
     | '/teacher/analytics'
     | '/teacher/assignments'
     | '/teacher/classes'
+    | '/teacher/profile'
+    | '/teacher/settings'
     | '/admin/'
     | '/student/'
     | '/teacher/'
@@ -324,6 +344,8 @@ export interface FileRouteTypes {
     | '/teacher/analytics'
     | '/teacher/assignments'
     | '/teacher/classes'
+    | '/teacher/profile'
+    | '/teacher/settings'
     | '/admin'
     | '/student'
     | '/teacher'
@@ -354,6 +376,8 @@ export interface FileRouteTypes {
     | '/teacher/analytics'
     | '/teacher/assignments'
     | '/teacher/classes'
+    | '/teacher/profile'
+    | '/teacher/settings'
     | '/admin/'
     | '/student/'
     | '/teacher/'
@@ -461,6 +485,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/teacher/settings': {
+      id: '/teacher/settings'
+      path: '/settings'
+      fullPath: '/teacher/settings'
+      preLoaderRoute: typeof TeacherSettingsRouteImport
+      parentRoute: typeof TeacherRoute
+    }
+    '/teacher/profile': {
+      id: '/teacher/profile'
+      path: '/profile'
+      fullPath: '/teacher/profile'
+      preLoaderRoute: typeof TeacherProfileRouteImport
+      parentRoute: typeof TeacherRoute
     }
     '/teacher/classes': {
       id: '/teacher/classes'
@@ -620,6 +658,8 @@ interface TeacherRouteChildren {
   TeacherAnalyticsRoute: typeof TeacherAnalyticsRoute
   TeacherAssignmentsRoute: typeof TeacherAssignmentsRoute
   TeacherClassesRoute: typeof TeacherClassesRoute
+  TeacherProfileRoute: typeof TeacherProfileRoute
+  TeacherSettingsRoute: typeof TeacherSettingsRoute
   TeacherIndexRoute: typeof TeacherIndexRoute
 }
 
@@ -627,6 +667,8 @@ const TeacherRouteChildren: TeacherRouteChildren = {
   TeacherAnalyticsRoute: TeacherAnalyticsRoute,
   TeacherAssignmentsRoute: TeacherAssignmentsRoute,
   TeacherClassesRoute: TeacherClassesRoute,
+  TeacherProfileRoute: TeacherProfileRoute,
+  TeacherSettingsRoute: TeacherSettingsRoute,
   TeacherIndexRoute: TeacherIndexRoute,
 }
 

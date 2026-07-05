@@ -8,41 +8,44 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useI18n } from "@/lib/i18n";
 import { ASSIGNMENTS, type AssignmentStatus } from "@/lib/teacher-data";
 import { StatusBadge } from "./teacher.index";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/teacher/assignments")({
-  head: () => ({ meta: [{ title: "Assignments — MathGenius AI" }] }),
+  head: () => ({ meta: [{ title: "MathGenius AI — Devoirs" }] }),
   component: AssignmentsPage,
 });
 
 type Filter = "all" | AssignmentStatus;
 
 function AssignmentsPage() {
+  const { t, lang } = useI18n();
   const [filter, setFilter] = useState<Filter>("all");
   const filtered = filter === "all" ? ASSIGNMENTS : ASSIGNMENTS.filter((a) => a.status === filter);
+  const localeTag = lang === "tn" ? "ar-TN" : "fr-FR";
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="font-mono text-xs uppercase tracking-widest text-primary">Assignments</p>
-          <h1 className="mt-2 font-display text-3xl font-bold md:text-4xl">Assignments</h1>
-          <p className="mt-2 text-muted-foreground">Draft, publish, and grade — all in one queue.</p>
+          <p className="font-mono text-xs uppercase tracking-widest text-primary">{t("teacher.assignments.tag")}</p>
+          <h1 className="mt-2 font-display text-3xl font-bold md:text-4xl">{t("teacher.assignments.title")}</h1>
+          <p className="mt-2 text-muted-foreground">{t("teacher.assignments.subtitle")}</p>
         </div>
-        <Button className="gap-2" onClick={() => toast.success("Assignment composer coming online soon")}>
-          <Plus className="h-4 w-4" /> New assignment
+        <Button className="gap-2" onClick={() => toast.success(t("teacher.assignments.new.toast"))}>
+          <Plus className="h-4 w-4" /> {t("teacher.assignments.new")}
         </Button>
       </div>
 
       <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)} className="mt-6">
         <TabsList>
-          <TabsTrigger value="all">All</TabsTrigger>
-          <TabsTrigger value="active">Active</TabsTrigger>
-          <TabsTrigger value="grading">Grading</TabsTrigger>
-          <TabsTrigger value="draft">Drafts</TabsTrigger>
-          <TabsTrigger value="closed">Closed</TabsTrigger>
+          <TabsTrigger value="all">{t("teacher.assignments.filter.all")}</TabsTrigger>
+          <TabsTrigger value="active">{t("teacher.assignments.filter.active")}</TabsTrigger>
+          <TabsTrigger value="grading">{t("teacher.assignments.filter.grading")}</TabsTrigger>
+          <TabsTrigger value="draft">{t("teacher.assignments.filter.draft")}</TabsTrigger>
+          <TabsTrigger value="closed">{t("teacher.assignments.filter.closed")}</TabsTrigger>
         </TabsList>
       </Tabs>
 
@@ -50,7 +53,7 @@ function AssignmentsPage() {
         {filtered.map((a, i) => {
           const pct = Math.round((a.submitted / a.total) * 100);
           const due = new Date(a.dueDate);
-          const dueLabel = due.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+          const dueLabel = due.toLocaleDateString(localeTag, { month: "short", day: "numeric" });
           return (
             <motion.div
               key={a.id}
@@ -69,35 +72,35 @@ function AssignmentsPage() {
                       <p className="mt-2 font-display text-lg font-semibold">{a.title}</p>
                       <p className="text-xs text-muted-foreground">{a.className}</p>
                     </div>
-                    <button className="text-muted-foreground hover:text-foreground" aria-label="More">
+                    <button className="text-muted-foreground hover:text-foreground" aria-label={t("teacher.assignments.more")}>
                       <MoreHorizontal className="h-4 w-4" />
                     </button>
                   </div>
                 </CardHeader>
                 <CardContent className="flex flex-1 flex-col justify-between gap-4">
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <CalendarDays className="h-3.5 w-3.5" /> Due {dueLabel}
+                    <CalendarDays className="h-3.5 w-3.5" /> {t("teacher.assignments.due", { d: dueLabel })}
                   </div>
                   <div>
                     <div className="mb-1 flex justify-between text-[11px] font-mono">
-                      <span className="text-muted-foreground">{a.submitted}/{a.total} submitted</span>
+                      <span className="text-muted-foreground">{t("teacher.overview.submitted", { a: a.submitted, b: a.total })}</span>
                       <span>{pct}%</span>
                     </div>
                     <Progress value={pct} className="h-1.5" />
                     {typeof a.avgScore === "number" && (
                       <p className="mt-3 text-xs">
-                        <span className="text-muted-foreground">Avg score</span>{" "}
+                        <span className="text-muted-foreground">{t("teacher.assignments.avg")}</span>{" "}
                         <span className="font-mono font-semibold">{a.avgScore}%</span>
                       </p>
                     )}
                   </div>
                   <div className="flex gap-2">
-                    <Button size="sm" variant="outline" className="flex-1" onClick={() => toast(`Opening "${a.title}"`)}>
-                      View
+                    <Button size="sm" variant="outline" className="flex-1" onClick={() => toast(t("teacher.assignments.opening", { title: a.title }))}>
+                      {t("teacher.assignments.view")}
                     </Button>
                     {a.status === "grading" && (
-                      <Button size="sm" className="flex-1" onClick={() => toast.success("Grading queue coming soon")}>
-                        Grade
+                      <Button size="sm" className="flex-1" onClick={() => toast.success(t("teacher.assignments.grade.toast"))}>
+                        {t("teacher.assignments.grade")}
                       </Button>
                     )}
                   </div>

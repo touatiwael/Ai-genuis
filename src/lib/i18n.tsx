@@ -386,6 +386,13 @@ const dictionaries: Record<Lang, Dict> = {
     "teacher.meetings.history.field.durationMin": "Durée (min)",
     "teacher.meetings.history.field.zoomUrl": "Lien Zoom",
     "teacher.meetings.history.field.notes": "Notes",
+    "teacher.meetings.history.public.label": "Historique visible par les élèves",
+    "teacher.meetings.history.public.on": "Historique partagé avec la classe",
+    "teacher.meetings.history.public.off": "Historique privé (enseignant uniquement)",
+    "student.meetings.edited.badge": "Mise à jour",
+    "student.meetings.history.show": "Voir les modifications",
+    "student.meetings.history.hide": "Masquer les modifications",
+    "student.meetings.history.edits": "{n} modification(s)",
 
     // Student — upcoming Zoom
     "student.meetings.title": "Prochaines sessions Zoom",

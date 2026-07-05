@@ -69,7 +69,7 @@ function ProfilePage() {
           </CardHeader>
           <CardContent className="flex items-center gap-4">
             <Avatar className="h-20 w-20 ring-2 ring-primary/30">
-              {avatar ? <AvatarImage src={avatar} alt="avatar" /> : null}
+              {avatar ? <AvatarImage src={avatar} alt={t("profile.picture.alt")} /> : null}
               <AvatarFallback className="bg-primary/15 text-primary text-xl">{initials}</AvatarFallback>
             </Avatar>
             <div className="flex flex-wrap gap-2">

@@ -6,6 +6,7 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { TeacherSidebar } from "@/components/teacher-sidebar";
 import { PrefsToggle } from "@/components/prefs-toggle";
 import { useAuth } from "@/lib/auth";
+import { useI18n } from "@/lib/i18n";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/teacher")({
@@ -14,6 +15,7 @@ export const Route = createFileRoute("/teacher")({
 
 function TeacherLayout() {
   const { user, loading, signOut } = useAuth();
+  const { t } = useI18n();
   const navigate = useNavigate();
 
   if (loading) return null;
@@ -32,10 +34,10 @@ function TeacherLayout() {
               <Button
                 size="sm"
                 className="hidden gap-1.5 sm:inline-flex"
-                onClick={() => toast.success("Assignment composer coming online soon")}
+                onClick={() => toast.success(t("teacher.assignments.new.toast"))}
               >
                 <Plus className="h-4 w-4" />
-                <span>New assignment</span>
+                <span>{t("teacher.header.new_assignment")}</span>
               </Button>
               <PrefsToggle />
               <Button
@@ -48,7 +50,7 @@ function TeacherLayout() {
                 }}
               >
                 <LogOut className="h-4 w-4" />
-                <span className="hidden sm:inline">Sign out</span>
+                <span className="hidden sm:inline">{t("teacher.header.signout")}</span>
               </Button>
             </div>
           </header>

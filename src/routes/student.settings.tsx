@@ -31,7 +31,7 @@ function SettingsPage() {
     e.preventDefault();
     if (!currentPw || !newPw) return;
     if (newPw !== confirmPw) {
-      toast.error("Passwords do not match");
+      toast.error(t("settings.password.nomatch"));
       return;
     }
     toast.success(t("settings.password.update"));

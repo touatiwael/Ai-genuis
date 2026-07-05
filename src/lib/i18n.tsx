@@ -242,6 +242,7 @@ const dictionaries: Record<Lang, Dict> = {
     "teacher.sidebar.overview": "Vue d'ensemble",
     "teacher.sidebar.classes": "Classes",
     "teacher.sidebar.assignments": "Devoirs",
+    "teacher.sidebar.meetings": "Zoom",
     "teacher.sidebar.analytics": "Analyses",
     "teacher.sidebar.footer.title": "{n} élèves actifs",
     "teacher.sidebar.footer.desc": "Répartis sur {n} classes cette semaine.",

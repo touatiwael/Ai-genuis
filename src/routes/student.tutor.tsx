@@ -2,7 +2,7 @@ import { useChat } from "@ai-sdk/react";
 import { createFileRoute } from "@tanstack/react-router";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { motion } from "framer-motion";
-import { MessageSquarePlus, Paperclip, Send, Sparkles, Trash2, X } from "lucide-react";
+import { Download, MessageSquarePlus, Paperclip, Send, Sparkles, Trash2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 

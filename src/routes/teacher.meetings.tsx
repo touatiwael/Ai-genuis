@@ -418,6 +418,7 @@ function EditMeetingDialog({
   localeTag: string;
 }) {
   const { t } = useI18n();
+  const { user } = useAuth();
   const [className, setClassName] = useState("");
   const [title, setTitle] = useState("");
   const [startsAt, setStartsAt] = useState("");

@@ -4,15 +4,17 @@ import { motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { useI18n } from "@/lib/i18n";
 import { CLASSES, CLASS_TREND, STUDENTS, TOPIC_BREAKDOWN } from "@/lib/teacher-data";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/teacher/analytics")({
-  head: () => ({ meta: [{ title: "Analytics — MathGenius AI" }] }),
+  head: () => ({ meta: [{ title: "MathGenius AI — Analyses" }] }),
   component: AnalyticsPage,
 });
 
 function AnalyticsPage() {
+  const { t } = useI18n();
   const totalStudents = CLASSES.reduce((s, c) => s + c.studentCount, 0);
   const avgMastery = Math.round(CLASSES.reduce((s, c) => s + c.avgMastery, 0) / CLASSES.length);
   const totalXp = CLASSES.reduce((s, c) => s + c.weeklyXp, 0);
@@ -23,24 +25,24 @@ function AnalyticsPage() {
   return (
     <div className="mx-auto max-w-7xl px-6 py-8">
       <div>
-        <p className="font-mono text-xs uppercase tracking-widest text-primary">Analytics</p>
-        <h1 className="mt-2 font-display text-3xl font-bold md:text-4xl">Classroom analytics</h1>
-        <p className="mt-2 text-muted-foreground">Six-week momentum, topic gaps, and engagement.</p>
+        <p className="font-mono text-xs uppercase tracking-widest text-primary">{t("teacher.analytics.tag")}</p>
+        <h1 className="mt-2 font-display text-3xl font-bold md:text-4xl">{t("teacher.analytics.title")}</h1>
+        <p className="mt-2 text-muted-foreground">{t("teacher.analytics.subtitle")}</p>
       </div>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <MetricCard label="Total students" value={String(totalStudents)} delta="+6 this term" tone="primary" />
-        <MetricCard label="Avg mastery" value={`${avgMastery}%`} delta="+9pp vs. W1" tone="success" />
-        <MetricCard label="Weekly XP" value={totalXp.toLocaleString()} delta="+18%" tone="gold" />
-        <MetricCard label="At risk" value={String(atRisk)} delta="-2 vs. last week" tone="success" />
+        <MetricCard label={t("teacher.analytics.metric.students")} value={String(totalStudents)} delta={t("teacher.analytics.metric.students.delta")} tone="primary" />
+        <MetricCard label={t("teacher.analytics.metric.mastery")} value={`${avgMastery}%`} delta={t("teacher.analytics.metric.mastery.delta")} tone="success" />
+        <MetricCard label={t("teacher.analytics.metric.xp")} value={totalXp.toLocaleString()} delta={t("teacher.analytics.metric.xp.delta")} tone="gold" />
+        <MetricCard label={t("teacher.analytics.metric.risk")} value={String(atRisk)} delta={t("teacher.analytics.metric.risk.delta")} tone="success" />
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         {/* Mastery trend */}
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle className="font-display">Mastery trend</CardTitle>
-            <CardDescription>Rolling class average over the last 6 weeks.</CardDescription>
+            <CardTitle className="font-display">{t("teacher.analytics.trend.title")}</CardTitle>
+            <CardDescription>{t("teacher.analytics.trend.desc")}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="relative h-64">
@@ -52,20 +54,20 @@ function AnalyticsPage() {
         {/* Topic gaps */}
         <Card>
           <CardHeader>
-            <CardTitle className="font-display">Topic gaps</CardTitle>
-            <CardDescription>Where to focus reteach next.</CardDescription>
+            <CardTitle className="font-display">{t("teacher.analytics.gaps.title")}</CardTitle>
+            <CardDescription>{t("teacher.analytics.gaps.desc")}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {TOPIC_BREAKDOWN.map((t) => (
-              <div key={t.topic}>
+            {TOPIC_BREAKDOWN.map((tb) => (
+              <div key={tb.topic}>
                 <div className="mb-1.5 flex justify-between text-sm">
-                  <span className="font-medium">{t.topic}</span>
+                  <span className="font-medium">{tb.topic}</span>
                   <span className="font-mono text-xs text-muted-foreground">
-                    {t.mastery}% <span className="text-destructive">/ gap {t.gap}%</span>
+                    {tb.mastery}% <span className="text-destructive">/ {t("teacher.analytics.gaps.gap", { n: tb.gap })}</span>
                   </span>
                 </div>
                 <div className="relative h-2 overflow-hidden rounded-full bg-muted">
-                  <div className="h-full bg-primary" style={{ width: `${t.mastery}%` }} />
+                  <div className="h-full bg-primary" style={{ width: `${tb.mastery}%` }} />
                 </div>
               </div>
             ))}
@@ -76,20 +78,20 @@ function AnalyticsPage() {
       {/* Per-class breakdown */}
       <Card className="mt-6">
         <CardHeader>
-          <CardTitle className="font-display">Per-class breakdown</CardTitle>
-          <CardDescription>Compare mastery, engagement, and momentum side-by-side.</CardDescription>
+          <CardTitle className="font-display">{t("teacher.analytics.per.title")}</CardTitle>
+          <CardDescription>{t("teacher.analytics.per.desc")}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border/60 text-left text-xs uppercase tracking-wider text-muted-foreground">
-                  <th className="pb-2 pr-4 font-medium">Class</th>
-                  <th className="pb-2 pr-4 font-medium">Students</th>
-                  <th className="pb-2 pr-4 font-medium">Mastery</th>
-                  <th className="pb-2 pr-4 font-medium">Active streaks</th>
-                  <th className="pb-2 pr-4 font-medium">Weekly XP</th>
-                  <th className="pb-2 font-medium">Momentum</th>
+                  <th className="pb-2 pr-4 font-medium">{t("teacher.analytics.th.class")}</th>
+                  <th className="pb-2 pr-4 font-medium">{t("teacher.analytics.th.students")}</th>
+                  <th className="pb-2 pr-4 font-medium">{t("teacher.analytics.th.mastery")}</th>
+                  <th className="pb-2 pr-4 font-medium">{t("teacher.analytics.th.streaks")}</th>
+                  <th className="pb-2 pr-4 font-medium">{t("teacher.analytics.th.xp")}</th>
+                  <th className="pb-2 font-medium">{t("teacher.analytics.th.momentum")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -99,7 +101,7 @@ function AnalyticsPage() {
                     <tr key={c.id} className="border-b border-border/40 last:border-0">
                       <td className="py-3 pr-4">
                         <p className="font-medium">{c.name}</p>
-                        <p className="text-xs text-muted-foreground">Grade {c.grade}</p>
+                        <p className="text-xs text-muted-foreground">{t("teacher.analytics.grade_label", { g: c.grade })}</p>
                       </td>
                       <td className="py-3 pr-4 font-mono text-xs">{c.studentCount}</td>
                       <td className="py-3 pr-4">
@@ -112,7 +114,7 @@ function AnalyticsPage() {
                       <td className="py-3 pr-4 font-mono text-xs">{c.weeklyXp.toLocaleString()}</td>
                       <td className="py-3">
                         <Badge variant="outline" className={cn(c.avgMastery >= 70 ? "border-success/50 text-success" : "border-gold/50 text-gold")}>
-                          {c.avgMastery >= 70 ? "Strong" : "Building"}
+                          {c.avgMastery >= 70 ? t("teacher.analytics.momentum.strong") : t("teacher.analytics.momentum.building")}
                         </Badge>
                       </td>
                     </tr>

@@ -53,6 +53,53 @@ function StudentOverview() {
         <StatCard icon={BookOpen} label={t("overview.stat.lessons")} value={String(LESSONS.filter((l) => l.progress === 1).length)} suffix={`/ ${LESSONS.length}`} tone="primary" />
       </div>
 
+      {upcomingMeetings.length > 0 && (
+        <Card className="mt-8 border-primary/30 bg-surface/60">
+          <CardHeader>
+            <div className="flex items-start gap-3">
+              <div className="grid h-10 w-10 place-items-center rounded-lg bg-primary/15 text-primary">
+                <Video className="h-5 w-5" />
+              </div>
+              <div>
+                <CardTitle className="font-display">{t("student.meetings.title")}</CardTitle>
+                <CardDescription>{t("student.meetings.desc")}</CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {upcomingMeetings.map((m) => {
+              const d = new Date(m.startsAt);
+              const when = d.toLocaleString(undefined, {
+                weekday: "short",
+                month: "short",
+                day: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+              });
+              return (
+                <div
+                  key={m.id}
+                  className="flex flex-wrap items-center gap-3 rounded-lg border border-border/60 bg-background/40 p-3"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold">{m.title}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {m.className} · {when} · {m.durationMin} {t("student.meetings.min")}
+                    </p>
+                  </div>
+                  <Button asChild size="sm" className="gap-1.5">
+                    <a href={m.zoomUrl} target="_blank" rel="noreferrer">
+                      <ExternalLink className="h-3.5 w-3.5" />
+                      {t("student.meetings.join")}
+                    </a>
+                  </Button>
+                </div>
+              );
+            })}
+          </CardContent>
+        </Card>
+      )}
+
       <div className="mt-8 grid gap-6 lg:grid-cols-3">
         <Card className="border-primary/30 bg-surface/60 shadow-glow lg:col-span-2">
           <CardHeader>

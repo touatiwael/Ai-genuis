@@ -35,6 +35,10 @@ function SignIn() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!email || !password) return;
+    if (isEmailBlocked(email)) {
+      navigate({ to: "/blocked", search: { email } });
+      return;
+    }
     setBusy(true);
     try {
       const u = await signIn(email, password);

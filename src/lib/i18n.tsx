@@ -369,6 +369,12 @@ const dictionaries: Record<Lang, Dict> = {
     "teacher.meetings.action.copied": "Lien copié",
     "teacher.meetings.action.open": "Ouvrir Zoom",
     "teacher.meetings.action.delete": "Supprimer",
+    "teacher.meetings.action.edit": "Modifier",
+    "teacher.meetings.edit.title": "Modifier la session",
+    "teacher.meetings.edit.desc": "Mets à jour les détails. Les élèves recevront une nouvelle notification.",
+    "teacher.meetings.edit.submit": "Enregistrer & renotifier",
+    "teacher.meetings.edit.cancel": "Annuler",
+    "teacher.meetings.updated": "« {title} » mise à jour — {n} élèves renotifiés",
     "teacher.meetings.confirm.delete": "Supprimer cette session et annuler la notification ?",
     "teacher.meetings.deleted": "Session supprimée",
 

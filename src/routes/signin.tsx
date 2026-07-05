@@ -66,8 +66,8 @@ function SignIn() {
             <Label htmlFor="email">{t("auth.email")}</Label>
             <Input
               id="email"
-              type="email"
-              autoComplete="email"
+              type="text"
+              autoComplete="username"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}

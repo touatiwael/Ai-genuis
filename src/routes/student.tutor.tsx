@@ -235,7 +235,7 @@ function TutorLayout({ activeId, setActiveId, threads, lang, t }: LayoutProps) {
           </div>
         </div>
 
-        <div ref={scrollRef} className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
+        <div ref={scrollRef} dir="ltr" className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
           {messages.map((m) => {
             const rawText = m.parts
               .map((p) => (p.type === "text" ? p.text : ""))
@@ -256,8 +256,9 @@ function TutorLayout({ activeId, setActiveId, threads, lang, t }: LayoutProps) {
                 )}
                 <div className={cn("flex max-w-[80%] flex-col gap-2", m.role === "user" && "items-end")}>
                   <div
+                    dir="auto"
                     className={cn(
-                      "whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-relaxed",
+                      "whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-relaxed text-start",
                       m.role === "user"
                         ? "bg-primary text-primary-foreground"
                         : "bg-surface/70 ring-1 ring-border/60",
@@ -355,6 +356,7 @@ function TutorLayout({ activeId, setActiveId, threads, lang, t }: LayoutProps) {
             </Button>
             <Textarea
               value={input}
+              dir="auto"
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); }

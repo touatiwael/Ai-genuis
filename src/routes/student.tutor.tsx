@@ -2,8 +2,9 @@ import { useChat } from "@ai-sdk/react";
 import { createFileRoute } from "@tanstack/react-router";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { motion } from "framer-motion";
-import { MessageSquarePlus, Send, Sparkles, Trash2 } from "lucide-react";
+import { MessageSquarePlus, Paperclip, Send, Sparkles, Trash2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -55,6 +56,8 @@ interface LayoutProps {
 function TutorLayout({ activeId, setActiveId, threads, lang, t }: LayoutProps) {
   const initialMessages = useMemo<UIMessage[]>(() => getThread(activeId)?.messages ?? [], [activeId]);
   const [input, setInput] = useState("");
+  const [attachments, setAttachments] = useState<File[]>([]);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const transport = useMemo(
@@ -84,9 +87,30 @@ function TutorLayout({ activeId, setActiveId, threads, lang, t }: LayoutProps) {
 
   const send = (text: string) => {
     const trimmed = text.trim();
-    if (!trimmed || busy) return;
-    void sendMessage({ text: trimmed });
+    if ((!trimmed && attachments.length === 0) || busy) return;
+    const attachmentNote =
+      attachments.length > 0
+        ? `\n\n[${attachments.length} attached file${attachments.length === 1 ? "" : "s"}: ${attachments
+            .map((f) => `${f.name} (${formatBytes(f.size)})`)
+            .join(", ")}]`
+        : "";
+    void sendMessage({ text: (trimmed || "(file attached)") + attachmentNote });
     setInput("");
+    setAttachments([]);
+  };
+
+  const addFiles = (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    const MAX = 10 * 1024 * 1024;
+    const accepted: File[] = [];
+    for (const f of Array.from(files)) {
+      if (f.size > MAX) {
+        toast.error(t("tutor.file_too_large"));
+        continue;
+      }
+      accepted.push(f);
+    }
+    if (accepted.length > 0) setAttachments((prev) => [...prev, ...accepted]);
   };
 
   const newThread = () => {

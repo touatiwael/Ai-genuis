@@ -262,11 +262,13 @@ function MeetingRow({
   i,
   localeTag,
   past,
+  onEdit,
 }: {
-  m: ReturnType<typeof useMeetings>[number];
+  m: ZoomMeeting;
   i: number;
   localeTag: string;
   past?: boolean;
+  onEdit: (m: ZoomMeeting) => void;
 }) {
   const { t } = useI18n();
   const date = new Date(m.startsAt);

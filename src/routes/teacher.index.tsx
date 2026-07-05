@@ -7,13 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { useAuth } from "@/lib/auth";
+import { useI18n } from "@/lib/i18n";
 import { ASSIGNMENTS, CLASSES, STUDENTS } from "@/lib/teacher-data";
 
 export const Route = createFileRoute("/teacher/")({
   head: () => ({
     meta: [
-      { title: "Teacher Overview — MathGenius AI" },
-      { name: "description", content: "Class health, active assignments, and at-risk students at a glance." },
+      { title: "MathGenius AI — Espace enseignant" },
+      { name: "description", content: "Santé des classes, devoirs actifs, et élèves à risque en un coup d'œil." },
     ],
   }),
   component: TeacherOverview,
@@ -21,6 +22,7 @@ export const Route = createFileRoute("/teacher/")({
 
 function TeacherOverview() {
   const { user } = useAuth();
+  const { t } = useI18n();
   const totalStudents = CLASSES.reduce((s, c) => s + c.studentCount, 0);
   const avgMastery = Math.round(CLASSES.reduce((s, c) => s + c.avgMastery, 0) / CLASSES.length);
   const activeAssignments = ASSIGNMENTS.filter((a) => a.status === "active").length;
@@ -34,20 +36,20 @@ function TeacherOverview() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
       >
-        <p className="font-mono text-xs uppercase tracking-widest text-primary">Overview</p>
+        <p className="font-mono text-xs uppercase tracking-widest text-primary">{t("teacher.overview.tag")}</p>
         <h1 className="mt-2 font-display text-3xl font-bold md:text-4xl">
-          Good to see you, {user?.displayName} 👋
+          {t("teacher.overview.hello", { name: user?.displayName ?? "" })}
         </h1>
         <p className="mt-2 text-muted-foreground">
-          {atRisk.length} students need attention today. Everything else is trending up.
+          {t("teacher.overview.subtitle", { n: atRisk.length })}
         </p>
       </motion.div>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat icon={Users} label="Students" value={String(totalStudents)} suffix={`in ${CLASSES.length} classes`} tone="primary" />
-        <Stat icon={TrendingUp} label="Avg mastery" value={`${avgMastery}%`} tone="success" />
-        <Stat icon={ClipboardList} label="Active assignments" value={String(activeAssignments)} suffix={`${gradingQueue} to grade`} tone="gold" />
-        <Stat icon={Flame} label="Class streak" value="16" suffix="days" tone="gold" />
+        <Stat icon={Users} label={t("teacher.overview.stat.students")} value={String(totalStudents)} suffix={t("teacher.overview.stat.students.suffix", { n: CLASSES.length })} tone="primary" />
+        <Stat icon={TrendingUp} label={t("teacher.overview.stat.mastery")} value={`${avgMastery}%`} tone="success" />
+        <Stat icon={ClipboardList} label={t("teacher.overview.stat.assignments")} value={String(activeAssignments)} suffix={t("teacher.overview.stat.assignments.suffix", { n: gradingQueue })} tone="gold" />
+        <Stat icon={Flame} label={t("teacher.overview.stat.streak")} value="16" suffix={t("teacher.overview.stat.streak.suffix")} tone="gold" />
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-3">
@@ -56,12 +58,12 @@ function TeacherOverview() {
           <CardHeader>
             <div className="flex items-baseline justify-between">
               <div>
-                <CardTitle className="font-display">Class health</CardTitle>
-                <CardDescription>Average mastery per class this week.</CardDescription>
+                <CardTitle className="font-display">{t("teacher.overview.health.title")}</CardTitle>
+                <CardDescription>{t("teacher.overview.health.desc")}</CardDescription>
               </div>
               <Button asChild variant="ghost" size="sm">
                 <Link to="/teacher/classes">
-                  View all <ArrowRight className="ml-1 h-4 w-4" />
+                  {t("teacher.overview.view_all")} <ArrowRight className="ml-1 h-4 w-4" />
                 </Link>
               </Button>
             </div>
@@ -75,7 +77,7 @@ function TeacherOverview() {
                     <Badge variant="outline" className="text-[10px]">{c.grade}</Badge>
                   </div>
                   <div className="flex items-center gap-3 font-mono text-xs text-muted-foreground">
-                    <span>{c.studentCount} students</span>
+                    <span>{c.studentCount} {t("teacher.overview.students")}</span>
                     <span className="text-foreground">{c.avgMastery}%</span>
                   </div>
                 </div>
@@ -91,8 +93,8 @@ function TeacherOverview() {
             <div className="grid h-10 w-10 place-items-center rounded-lg bg-destructive/15 text-destructive ring-1 ring-destructive/30">
               <AlertTriangle className="h-5 w-5" />
             </div>
-            <CardTitle className="font-display">Needs attention</CardTitle>
-            <CardDescription>Inactive or low-mastery this week.</CardDescription>
+            <CardTitle className="font-display">{t("teacher.overview.risk.title")}</CardTitle>
+            <CardDescription>{t("teacher.overview.risk.desc")}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             {atRisk.slice(0, 4).map((s) => (
@@ -116,12 +118,12 @@ function TeacherOverview() {
         <CardHeader>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div>
-              <CardTitle className="font-display">Recent assignments</CardTitle>
-              <CardDescription>Submissions rolling in.</CardDescription>
+              <CardTitle className="font-display">{t("teacher.overview.recent.title")}</CardTitle>
+              <CardDescription>{t("teacher.overview.recent.desc")}</CardDescription>
             </div>
             <Button asChild variant="ghost" size="sm">
               <Link to="/teacher/assignments">
-                Manage all <ArrowRight className="ml-1 h-4 w-4" />
+                {t("teacher.overview.manage_all")} <ArrowRight className="ml-1 h-4 w-4" />
               </Link>
             </Button>
           </div>
@@ -141,7 +143,7 @@ function TeacherOverview() {
                   </div>
                   <div className="mt-3">
                     <div className="mb-1 flex justify-between text-[11px] font-mono text-muted-foreground">
-                      <span>{a.submitted}/{a.total} submitted</span>
+                      <span>{t("teacher.overview.submitted", { a: a.submitted, b: a.total })}</span>
                       <span>{pct}%</span>
                     </div>
                     <Progress value={pct} className="h-1.5" />
@@ -169,7 +171,7 @@ function Stat({
   suffix?: string;
   tone: "primary" | "gold" | "success";
 }) {
-  const t =
+  const toneCls =
     tone === "gold"
       ? "bg-gold/15 text-gold ring-gold/30"
       : tone === "success"
@@ -178,7 +180,7 @@ function Stat({
   return (
     <Card>
       <CardContent className="flex items-center gap-4 p-5">
-        <div className={`grid h-10 w-10 place-items-center rounded-lg ring-1 ${t}`}>
+        <div className={`grid h-10 w-10 place-items-center rounded-lg ring-1 ${toneCls}`}>
           <Icon className="h-5 w-5" />
         </div>
         <div>
@@ -192,11 +194,12 @@ function Stat({
 }
 
 export function StatusBadge({ status }: { status: "draft" | "active" | "grading" | "closed" }) {
+  const { t } = useI18n();
   const map = {
-    draft: { label: "Draft", className: "bg-muted text-muted-foreground" },
-    active: { label: "Active", className: "bg-primary/15 text-primary ring-1 ring-primary/30" },
-    grading: { label: "Grading", className: "bg-gold/15 text-gold ring-1 ring-gold/30" },
-    closed: { label: "Closed", className: "bg-success/15 text-success ring-1 ring-success/30" },
+    draft: { label: t("teacher.assignments.status.draft"), className: "bg-muted text-muted-foreground" },
+    active: { label: t("teacher.assignments.status.active"), className: "bg-primary/15 text-primary ring-1 ring-primary/30" },
+    grading: { label: t("teacher.assignments.status.grading"), className: "bg-gold/15 text-gold ring-1 ring-gold/30" },
+    closed: { label: t("teacher.assignments.status.closed"), className: "bg-success/15 text-success ring-1 ring-success/30" },
   } as const;
   const s = map[status];
   return <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider ${s.className}`}>{s.label}</span>;

@@ -74,8 +74,10 @@ const TRANSLATABLE_ATTRS = new Set([
 // Toast-style call sites that must receive a translated string.
 const TOAST_CALL_RE = /\btoast(?:\.(?:error|success|info|warning|message))?\s*\(\s*(['"])((?:\\.|(?!\1).)*)\1/g;
 
-// Match >text< between JSX tags (non-greedy, single line).
-const JSX_TEXT_RE = />([^<>{}\n]+?)</g;
+// Match >text< between JSX tags (non-greedy, single line). The closing `<`
+// must be followed by `/` or a letter so that TS comparison operators like
+// `a > 0 && b < 1` are not mis-detected as JSX text.
+const JSX_TEXT_RE = />([^<>{}\n]+?)<(?=[A-Za-z/])/g;
 
 // Match `attr="value"` or `attr='value'`.
 const ATTR_RE = /([a-zA-Z][a-zA-Z0-9-]*)\s*=\s*(['"])((?:\\.|(?!\2).)*)\2/g;

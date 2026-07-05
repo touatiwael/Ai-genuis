@@ -246,7 +246,7 @@ function MeetingsPage() {
               </CardHeader>
               <CardContent className="space-y-3">
                 {past.slice(0, 6).map((m, i) => (
-                  <MeetingRow key={m.id} m={m} i={i} localeTag={localeTag} past />
+                  <MeetingRow key={m.id} m={m} i={i} localeTag={localeTag} onEdit={setEditing} past />
                 ))}
               </CardContent>
             </Card>

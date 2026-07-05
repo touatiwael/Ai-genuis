@@ -15,6 +15,7 @@ export const Route = createFileRoute("/teacher")({
 
 function TeacherLayout() {
   const { user, loading, signOut } = useAuth();
+  const { t } = useI18n();
   const navigate = useNavigate();
 
   if (loading) return null;

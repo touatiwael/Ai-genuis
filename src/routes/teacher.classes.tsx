@@ -7,16 +7,18 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { useI18n } from "@/lib/i18n";
 import { CLASSES, STUDENTS } from "@/lib/teacher-data";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/teacher/classes")({
-  head: () => ({ meta: [{ title: "Classes — MathGenius AI" }] }),
+  head: () => ({ meta: [{ title: "MathGenius AI — Classes" }] }),
   component: ClassesPage,
 });
 
 function ClassesPage() {
+  const { t } = useI18n();
   const [selectedId, setSelectedId] = useState(CLASSES[0].id);
   const selected = CLASSES.find((c) => c.id === selectedId)!;
   const roster = STUDENTS.filter((s) => s.className === selected.name);
@@ -24,9 +26,9 @@ function ClassesPage() {
   return (
     <div className="mx-auto max-w-7xl px-6 py-8">
       <div>
-        <p className="font-mono text-xs uppercase tracking-widest text-primary">Classes</p>
-        <h1 className="mt-2 font-display text-3xl font-bold md:text-4xl">Your classrooms</h1>
-        <p className="mt-2 text-muted-foreground">Pick a class to inspect roster health and momentum.</p>
+        <p className="font-mono text-xs uppercase tracking-widest text-primary">{t("teacher.classes.tag")}</p>
+        <h1 className="mt-2 font-display text-3xl font-bold md:text-4xl">{t("teacher.classes.title")}</h1>
+        <p className="mt-2 text-muted-foreground">{t("teacher.classes.subtitle")}</p>
       </div>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -53,7 +55,7 @@ function ClassesPage() {
               <p className="mt-3 font-display text-base font-semibold">{c.name}</p>
               <div className="mt-4 flex items-baseline gap-1">
                 <span className="font-display text-2xl font-bold">{c.avgMastery}%</span>
-                <span className="text-xs text-muted-foreground">avg mastery</span>
+                <span className="text-xs text-muted-foreground">{t("teacher.classes.avg_mastery")}</span>
               </div>
               <div className="mt-3 flex items-center gap-3 text-[11px] text-muted-foreground">
                 <span className="flex items-center gap-1"><Users className="h-3 w-3" /> {c.studentCount}</span>
@@ -71,26 +73,26 @@ function ClassesPage() {
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div>
               <CardTitle className="font-display">{selected.name}</CardTitle>
-              <CardDescription>{roster.length} students in this section</CardDescription>
+              <CardDescription>{t("teacher.classes.section", { n: roster.length })}</CardDescription>
             </div>
-            <Button size="sm" variant="outline" onClick={() => toast.success("Roster export coming soon")}>
-              Export roster
+            <Button size="sm" variant="outline" onClick={() => toast.success(t("teacher.classes.export.toast"))}>
+              {t("teacher.classes.export")}
             </Button>
           </div>
         </CardHeader>
         <CardContent>
           {roster.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No students in the demo dataset for this class yet.</p>
+            <p className="text-sm text-muted-foreground">{t("teacher.classes.empty")}</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border/60 text-left text-xs uppercase tracking-wider text-muted-foreground">
-                    <th className="pb-2 pr-4 font-medium">Student</th>
-                    <th className="pb-2 pr-4 font-medium">Mastery</th>
-                    <th className="pb-2 pr-4 font-medium">Streak</th>
-                    <th className="pb-2 pr-4 font-medium">Last active</th>
-                    <th className="pb-2 font-medium">Status</th>
+                    <th className="pb-2 pr-4 font-medium">{t("teacher.classes.th.student")}</th>
+                    <th className="pb-2 pr-4 font-medium">{t("teacher.classes.th.mastery")}</th>
+                    <th className="pb-2 pr-4 font-medium">{t("teacher.classes.th.streak")}</th>
+                    <th className="pb-2 pr-4 font-medium">{t("teacher.classes.th.last")}</th>
+                    <th className="pb-2 font-medium">{t("teacher.classes.th.status")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -113,15 +115,15 @@ function ClassesPage() {
                       <td className="py-3 pr-4">
                         <span className="inline-flex items-center gap-1 font-mono text-xs">
                           <Flame className={cn("h-3 w-3", s.streak > 0 ? "text-gold" : "text-muted-foreground")} />
-                          {s.streak}d
+                          {s.streak}{t("teacher.classes.streak.suffix")}
                         </span>
                       </td>
                       <td className="py-3 pr-4 text-xs text-muted-foreground">{s.lastActive}</td>
                       <td className="py-3">
                         {s.atRisk ? (
-                          <Badge variant="outline" className="border-destructive/50 text-destructive">At risk</Badge>
+                          <Badge variant="outline" className="border-destructive/50 text-destructive">{t("teacher.classes.status.risk")}</Badge>
                         ) : (
-                          <Badge variant="outline" className="border-success/50 text-success">On track</Badge>
+                          <Badge variant="outline" className="border-success/50 text-success">{t("teacher.classes.status.ok")}</Badge>
                         )}
                       </td>
                     </tr>

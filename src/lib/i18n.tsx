@@ -744,6 +744,12 @@ const dictionaries: Record<Lang, Dict> = {
     "teacher.meetings.action.copied": "الرابط تنسخ",
     "teacher.meetings.action.open": "أفتح زووم",
     "teacher.meetings.action.delete": "أحذف",
+    "teacher.meetings.action.edit": "بدّل",
+    "teacher.meetings.edit.title": "بدّل الحصة",
+    "teacher.meetings.edit.desc": "بدّل التفاصيل. التلامذة بش يوصلهم تنبيه جديد.",
+    "teacher.meetings.edit.submit": "سجّل و ابعث تنبيه",
+    "teacher.meetings.edit.cancel": "ألغي",
+    "teacher.meetings.updated": "« {title} » تبدّلت — {n} تلميذ توصلهم تنبيه",
     "teacher.meetings.confirm.delete": "تحذف الحصة و تلغي التنبيه؟",
     "teacher.meetings.deleted": "الحصة تحذفت",
 

@@ -112,6 +112,11 @@ const dictionaries: Record<Lang, Dict> = {
     "tutor.remove_file": "Retirer",
     "tutor.file_too_large": "Fichier trop lourd (max 10 Mo).",
     "tutor.files_attached": "{n} fichier(s) joint(s)",
+    "tutor.export_pdf": "Exporter en PDF",
+    "tutor.export_empty": "Aucun message à exporter.",
+    "tutor.export_done": "Conversation exportée",
+    "tutor.export_user": "Élève",
+    "tutor.export_ai": "Tuteur IA",
 
     // Overview / dashboard
     "overview.tag": "Vue d'ensemble",

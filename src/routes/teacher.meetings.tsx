@@ -378,7 +378,7 @@ function EditMeetingDialog({
   const open = meeting !== null;
 
   // Sync form when a new meeting is chosen for editing
-  useMemo(() => {
+  useEffect(() => {
     if (meeting) {
       setClassName(meeting.className);
       setTitle(meeting.title);

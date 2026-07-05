@@ -2,7 +2,7 @@ import { useChat } from "@ai-sdk/react";
 import { createFileRoute } from "@tanstack/react-router";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { motion } from "framer-motion";
-import { MessageSquarePlus, Paperclip, Send, Sparkles, Trash2, X } from "lucide-react";
+import { Download, MessageSquarePlus, Paperclip, Send, Sparkles, Trash2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -126,6 +126,58 @@ function TutorLayout({ activeId, setActiveId, threads, lang, t }: LayoutProps) {
     }
   };
 
+  const exportPdf = async () => {
+    if (messages.length === 0) {
+      toast.error(t("tutor.export_empty"));
+      return;
+    }
+    const { jsPDF } = await import("jspdf");
+    const doc = new jsPDF({ unit: "pt", format: "a4" });
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const margin = 40;
+    const maxWidth = pageWidth - margin * 2;
+    let y = margin;
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(16);
+    doc.text(t("tutor.title"), margin, y);
+    y += 20;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+    doc.setTextColor(120);
+    doc.text(new Date().toLocaleString(), margin, y);
+    y += 20;
+    doc.setTextColor(0);
+
+    for (const m of messages) {
+      const text = m.parts.map((p) => (p.type === "text" ? p.text : "")).join("").trim();
+      if (!text) continue;
+      const label = m.role === "user" ? t("tutor.export_user") : t("tutor.export_ai");
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(11);
+      doc.setTextColor(m.role === "user" ? 30 : 90);
+      if (y > pageHeight - margin) { doc.addPage(); y = margin; }
+      doc.text(`${label}:`, margin, y);
+      y += 14;
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(11);
+      doc.setTextColor(0);
+      const lines = doc.splitTextToSize(text, maxWidth) as string[];
+      for (const line of lines) {
+        if (y > pageHeight - margin) { doc.addPage(); y = margin; }
+        doc.text(line, margin, y);
+        y += 14;
+      }
+      y += 8;
+    }
+
+    const thread = getThread(activeId);
+    const slug = (thread?.title || "conversation").replace(/[^a-z0-9-_]+/gi, "-").slice(0, 40);
+    doc.save(`mathgenius-tutor-${slug}.pdf`);
+    toast.success(t("tutor.export_done"));
+  };
+
   return (
     <div className="mx-auto grid h-[calc(100vh-3.5rem)] max-w-6xl grid-cols-1 gap-4 px-4 py-4 md:grid-cols-[16rem_1fr]">
       <aside className="hidden min-h-0 flex-col rounded-xl border border-border/60 bg-surface/40 md:flex">
@@ -175,10 +227,23 @@ function TutorLayout({ activeId, setActiveId, threads, lang, t }: LayoutProps) {
             <p className="font-mono text-xs uppercase tracking-widest text-primary">{t("tutor.title")}</p>
             <p className="text-sm text-muted-foreground">{t("tutor.subtitle")}</p>
           </div>
-          <Button size="sm" variant="outline" onClick={newThread} className="gap-1 md:hidden">
-            <MessageSquarePlus className="h-4 w-4" />
-            {t("tutor.new")}
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={exportPdf}
+              className="gap-1.5"
+              aria-label={t("tutor.export_pdf")}
+              title={t("tutor.export_pdf")}
+            >
+              <Download className="h-4 w-4" />
+              <span className="hidden sm:inline">{t("tutor.export_pdf")}</span>
+            </Button>
+            <Button size="sm" variant="outline" onClick={newThread} className="gap-1 md:hidden">
+              <MessageSquarePlus className="h-4 w-4" />
+              {t("tutor.new")}
+            </Button>
+          </div>
         </div>
 
         <div ref={scrollRef} className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
@@ -266,10 +331,11 @@ function TutorLayout({ activeId, setActiveId, threads, lang, t }: LayoutProps) {
             <Button
               type="button"
               size="icon"
-              variant="ghost"
+              variant="outline"
               onClick={() => fileInputRef.current?.click()}
               aria-label={t("tutor.attach")}
               title={t("tutor.attach")}
+              className="shrink-0 border-primary/40 text-primary hover:bg-primary/10"
             >
               <Paperclip className="h-4 w-4" />
             </Button>
@@ -281,13 +347,14 @@ function TutorLayout({ activeId, setActiveId, threads, lang, t }: LayoutProps) {
               }}
               placeholder={t("tutor.placeholder")}
               rows={1}
-              className="min-h-[44px] resize-none text-sm"
+              className="min-h-[44px] flex-1 resize-none text-sm"
             />
             <Button
               type="submit"
               size="icon"
               disabled={(!input.trim() && attachments.length === 0) || busy}
               aria-label={t("tutor.send")}
+              className="shrink-0"
             >
               <Send className="h-4 w-4" />
             </Button>

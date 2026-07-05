@@ -115,6 +115,7 @@ const dictionaries: Record<Lang, Dict> = {
     "tutor.export_pdf": "Exporter en PDF",
     "tutor.export_empty": "Aucun message à exporter.",
     "tutor.export_done": "Conversation exportée",
+    "tutor.export_error": "Impossible d'exporter la conversation.",
     "tutor.export_user": "Élève",
     "tutor.export_ai": "Tuteur IA",
 
@@ -511,6 +512,7 @@ const dictionaries: Record<Lang, Dict> = {
     "tutor.export_pdf": "صدّر PDF",
     "tutor.export_empty": "ما فماش رسايل باش تصدّرها.",
     "tutor.export_done": "المحادثة تصدّرت",
+    "tutor.export_error": "ما نجمتش نصدّر المحادثة.",
     "tutor.export_user": "التلميذ",
     "tutor.export_ai": "التيوتور",
 

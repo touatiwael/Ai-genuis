@@ -42,6 +42,7 @@ export function TeacherSidebar() {
     { title: t("teacher.sidebar.overview"), url: "/teacher", icon: LayoutDashboard },
     { title: t("teacher.sidebar.classes"), url: "/teacher/classes", icon: Users },
     { title: t("teacher.sidebar.assignments"), url: "/teacher/assignments", icon: ClipboardList },
+    { title: t("teacher.sidebar.meetings"), url: "/teacher/meetings", icon: Video },
     { title: t("teacher.sidebar.analytics"), url: "/teacher/analytics", icon: BarChart3 },
   ];
 

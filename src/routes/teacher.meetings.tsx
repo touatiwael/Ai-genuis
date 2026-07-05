@@ -253,6 +253,12 @@ function MeetingsPage() {
           )}
         </div>
       </div>
+
+      <EditMeetingDialog
+        meeting={editing}
+        onClose={() => setEditing(null)}
+        localeTag={localeTag}
+      />
     </div>
   );
 }

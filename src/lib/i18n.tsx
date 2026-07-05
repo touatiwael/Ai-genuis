@@ -508,6 +508,11 @@ const dictionaries: Record<Lang, Dict> = {
     "tutor.remove_file": "نحّي",
     "tutor.file_too_large": "الفايل كبير برشا (أقصى 10 ميغا).",
     "tutor.files_attached": "{n} فايل(ات) مرفقين",
+    "tutor.export_pdf": "صدّر PDF",
+    "tutor.export_empty": "ما فماش رسايل باش تصدّرها.",
+    "tutor.export_done": "المحادثة تصدّرت",
+    "tutor.export_user": "التلميذ",
+    "tutor.export_ai": "التيوتور",
 
     // Overview / dashboard
     "overview.tag": "نظرة عامة",

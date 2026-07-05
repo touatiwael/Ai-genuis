@@ -47,6 +47,7 @@ function MeetingsPage() {
   const { t, lang } = useI18n();
   const { user } = useAuth();
   const meetings = useMeetings();
+  const [editing, setEditing] = useState<ZoomMeeting | null>(null);
 
   const [className, setClassName] = useState(CLASSES[0]?.name ?? "");
   const [title, setTitle] = useState("");

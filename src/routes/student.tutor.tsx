@@ -151,7 +151,7 @@ function TutorLayout({ activeId, setActiveId, threads, lang, t }: LayoutProps) {
     doc.setTextColor(0);
 
     for (const m of messages) {
-      const text = m.parts.map((p) => (p.type === "text" ? p.text : "")).join("").trim();
+      const text = m.parts.map((p) => (p.type === "text" ? p.text : "")).join("").replace(/^\s*\[EXERCISE\]\s*/i, "").trim();
       if (!text) continue;
       const label = m.role === "user" ? t("tutor.export_user") : t("tutor.export_ai");
       doc.setFont("helvetica", "bold");

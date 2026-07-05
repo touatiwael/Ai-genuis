@@ -323,19 +323,29 @@ function MeetingRow({
           </a>
         </Button>
         {!past && (
-          <Button
-            size="icon"
-            variant="ghost"
-            aria-label={t("teacher.meetings.action.delete")}
-            onClick={() => {
-              if (window.confirm(t("teacher.meetings.confirm.delete"))) {
-                deleteMeeting(m.id);
-                toast.success(t("teacher.meetings.deleted"));
-              }
-            }}
-          >
-            <Trash2 className="h-4 w-4 text-destructive" />
-          </Button>
+          <>
+            <Button
+              size="icon"
+              variant="ghost"
+              aria-label={t("teacher.meetings.action.edit")}
+              onClick={() => onEdit(m)}
+            >
+              <Pencil className="h-4 w-4" />
+            </Button>
+            <Button
+              size="icon"
+              variant="ghost"
+              aria-label={t("teacher.meetings.action.delete")}
+              onClick={() => {
+                if (window.confirm(t("teacher.meetings.confirm.delete"))) {
+                  deleteMeeting(m.id);
+                  toast.success(t("teacher.meetings.deleted"));
+                }
+              }}
+            >
+              <Trash2 className="h-4 w-4 text-destructive" />
+            </Button>
+          </>
         )}
       </div>
     </motion.div>

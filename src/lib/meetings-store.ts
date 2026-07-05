@@ -20,6 +20,7 @@ export interface ZoomMeeting {
   createdAt: number;
   createdByEmail?: string;
   revisions?: MeetingRevision[];
+  historyPublic?: boolean;
 }
 
 export interface StudentNotification {

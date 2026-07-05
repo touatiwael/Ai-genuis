@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { ArrowRight, BookOpen, Dumbbell, Flame, Sparkles, Target, Trophy } from "lucide-react";
+import { ArrowRight, BookOpen, Dumbbell, ExternalLink, Flame, Sparkles, Target, Trophy, Video } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";

@@ -103,56 +103,81 @@ export interface ExportOpts {
 }
 
 /**
- * Render blocks to a hidden HTML container, snapshot with html2canvas,
- * and paginate into a jsPDF. Math renders via KaTeX.
+ * Render blocks inside an isolated iframe (so the app's oklch/tailwind CSS
+ * doesn't leak into html2canvas), snapshot with html2canvas, paginate to jsPDF.
  */
 export async function exportBlocksToPdf(opts: ExportOpts): Promise<void> {
   const { title, subtitle, blocks, fileName } = opts;
 
-  const container = document.createElement("div");
-  container.style.position = "fixed";
-  container.style.left = "-10000px";
-  container.style.top = "0";
-  container.style.width = "780px";
-  container.style.padding = "32px";
-  container.style.background = "#ffffff";
-  container.style.color = "#0f172a";
-  container.style.fontFamily = "system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
-  container.style.fontSize = "14px";
-  container.style.lineHeight = "1.55";
+  // Find the KaTeX stylesheet already loaded by the app so math glyphs render.
+  const katexHref = Array.from(document.styleSheets)
+    .map((s) => s.href)
+    .find((h): h is string => !!h && h.includes("katex"));
 
-  const parts: string[] = [];
-  parts.push(
-    `<h1 style="font-size:22px;margin:0 0 6px;font-weight:700;">${escapeHtml(title)}</h1>`,
-  );
-  if (subtitle) {
-    parts.push(
-      `<div style="color:#64748b;font-size:12px;margin-bottom:18px;">${escapeHtml(subtitle)}</div>`,
-    );
-  }
-  for (const b of blocks) {
-    if (b.label) {
-      const color = b.role === "user" ? "#1e293b" : "#4338ca";
-      parts.push(
-        `<div style="font-weight:700;color:${color};margin-top:14px;margin-bottom:4px;">${escapeHtml(b.label)}</div>`,
-      );
-    }
-    parts.push(
-      `<div style="margin-bottom:10px;white-space:normal;">${mathTextToHtml(b.text)}</div>`,
-    );
-  }
-  container.innerHTML = parts.join("");
-  document.body.appendChild(container);
+  const iframe = document.createElement("iframe");
+  iframe.style.position = "fixed";
+  iframe.style.left = "-10000px";
+  iframe.style.top = "0";
+  iframe.style.width = "820px";
+  iframe.style.height = "600px";
+  iframe.style.border = "0";
+  document.body.appendChild(iframe);
 
   try {
-    // Wait a frame so KaTeX styles apply.
+    const doc = iframe.contentDocument;
+    if (!doc) throw new Error("iframe document unavailable");
+
+    const body: string[] = [];
+    body.push(
+      `<h1 style="font-size:22px;margin:0 0 6px;font-weight:700;color:#0f172a;">${escapeHtml(title)}</h1>`,
+    );
+    if (subtitle) {
+      body.push(
+        `<div style="color:#64748b;font-size:12px;margin-bottom:18px;">${escapeHtml(subtitle)}</div>`,
+      );
+    }
+    for (const b of blocks) {
+      if (b.label) {
+        const color = b.role === "user" ? "#1e293b" : "#4338ca";
+        body.push(
+          `<div style="font-weight:700;color:${color};margin-top:14px;margin-bottom:4px;">${escapeHtml(b.label)}</div>`,
+        );
+      }
+      body.push(
+        `<div style="margin-bottom:10px;color:#0f172a;">${mathTextToHtml(b.text)}</div>`,
+      );
+    }
+
+    doc.open();
+    doc.write(`<!doctype html><html><head><meta charset="utf-8"/>${
+      katexHref ? `<link rel="stylesheet" href="${katexHref}"/>` : ""
+    }<style>
+      html,body{margin:0;padding:0;background:#ffffff;color:#0f172a;}
+      body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:14px;line-height:1.55;padding:32px;width:756px;box-sizing:border-box;}
+      .katex{color:#0f172a;}
+    </style></head><body>${body.join("")}</body></html>`);
+    doc.close();
+
+    // Wait for stylesheet + fonts to load.
+    await new Promise<void>((resolve) => {
+      if (doc.readyState === "complete") resolve();
+      else iframe.addEventListener("load", () => resolve(), { once: true });
+    });
+    if (doc.fonts && doc.fonts.ready) {
+      try { await doc.fonts.ready; } catch { /* ignore */ }
+    }
     await new Promise((r) => requestAnimationFrame(() => r(null)));
 
-    const canvas = await html2canvas(container, {
+    const target = doc.body;
+    iframe.style.height = `${target.scrollHeight}px`;
+
+    const canvas = await html2canvas(target, {
       backgroundColor: "#ffffff",
       scale: 2,
       useCORS: true,
       logging: false,
+      windowWidth: target.scrollWidth,
+      windowHeight: target.scrollHeight,
     });
 
     const pdf = new jsPDF({ unit: "pt", format: "a4" });
@@ -178,15 +203,8 @@ export async function exportBlocksToPdf(opts: ExportOpts): Promise<void> {
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
       ctx.drawImage(
-        canvas,
-        0,
-        renderedPx,
-        canvas.width,
-        sliceHeightPx,
-        0,
-        0,
-        canvas.width,
-        sliceHeightPx,
+        canvas, 0, renderedPx, canvas.width, sliceHeightPx,
+        0, 0, canvas.width, sliceHeightPx,
       );
       const imgData = pageCanvas.toDataURL("image/png");
       if (pageIndex > 0) pdf.addPage();
@@ -198,6 +216,7 @@ export async function exportBlocksToPdf(opts: ExportOpts): Promise<void> {
 
     pdf.save(fileName);
   } finally {
-    container.remove();
+    iframe.remove();
   }
 }
+

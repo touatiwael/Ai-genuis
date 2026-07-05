@@ -1,0 +1,135 @@
+import { useSyncExternalStore } from "react";
+
+export interface ZoomMeeting {
+  id: string;
+  title: string;
+  className: string;
+  startsAt: string; // ISO datetime
+  durationMin: number;
+  zoomUrl: string;
+  notes?: string;
+  createdAt: number;
+  createdByEmail?: string;
+}
+
+export interface StudentNotification {
+  id: string;
+  kind: "meeting" | "info";
+  title: string;
+  message: string;
+  meetingId?: string;
+  className?: string;
+  ts: number;
+  read: boolean;
+}
+
+interface MeetingsState {
+  meetings: ZoomMeeting[];
+  // notifications keyed by class name (mock — every student in that class sees it)
+  notifsByClass: Record<string, StudentNotification[]>;
+}
+
+const KEY = "mathgenius.meetings.store.v1";
+
+const defaultState: MeetingsState = { meetings: [], notifsByClass: {} };
+
+let state: MeetingsState = load();
+const listeners = new Set<() => void>();
+
+function load(): MeetingsState {
+  if (typeof window === "undefined") return defaultState;
+  try {
+    const raw = window.localStorage.getItem(KEY);
+    if (!raw) return defaultState;
+    const parsed = JSON.parse(raw) as Partial<MeetingsState>;
+    return { ...defaultState, ...parsed };
+  } catch {
+    return defaultState;
+  }
+}
+
+function persist() {
+  if (typeof window !== "undefined") {
+    window.localStorage.setItem(KEY, JSON.stringify(state));
+  }
+  listeners.forEach((l) => l());
+}
+
+function subscribe(l: () => void) {
+  listeners.add(l);
+  return () => listeners.delete(l);
+}
+
+export function addMeeting(input: Omit<ZoomMeeting, "id" | "createdAt">): ZoomMeeting {
+  const meeting: ZoomMeeting = {
+    ...input,
+    id: `m-${crypto.randomUUID()}`,
+    createdAt: Date.now(),
+  };
+  const notif: StudentNotification = {
+    id: `n-${crypto.randomUUID()}`,
+    kind: "meeting",
+    title: meeting.title,
+    message: meeting.zoomUrl,
+    meetingId: meeting.id,
+    className: meeting.className,
+    ts: Date.now(),
+    read: false,
+  };
+  const existing = state.notifsByClass[meeting.className] ?? [];
+  state = {
+    meetings: [meeting, ...state.meetings],
+    notifsByClass: { ...state.notifsByClass, [meeting.className]: [notif, ...existing] },
+  };
+  persist();
+  return meeting;
+}
+
+export function deleteMeeting(id: string) {
+  const target = state.meetings.find((m) => m.id === id);
+  const nextByClass = { ...state.notifsByClass };
+  if (target) {
+    nextByClass[target.className] = (nextByClass[target.className] ?? []).filter(
+      (n) => n.meetingId !== id,
+    );
+  }
+  state = {
+    meetings: state.meetings.filter((m) => m.id !== id),
+    notifsByClass: nextByClass,
+  };
+  persist();
+}
+
+export function useMeetings(): ZoomMeeting[] {
+  return useSyncExternalStore(
+    subscribe,
+    () => state.meetings,
+    () => defaultState.meetings,
+  );
+}
+
+export function useNotificationsForClasses(classNames: string[]): StudentNotification[] {
+  return useSyncExternalStore(
+    subscribe,
+    () => {
+      const out: StudentNotification[] = [];
+      for (const c of classNames) out.push(...(state.notifsByClass[c] ?? []));
+      return out.sort((a, b) => b.ts - a.ts);
+    },
+    () => [],
+  );
+}
+
+export function useUpcomingMeetingsForClasses(classNames: string[]): ZoomMeeting[] {
+  return useSyncExternalStore(
+    subscribe,
+    () => {
+      const now = Date.now();
+      return state.meetings
+        .filter((m) => classNames.includes(m.className))
+        .filter((m) => new Date(m.startsAt).getTime() + m.durationMin * 60_000 > now)
+        .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime());
+    },
+    () => [],
+  );
+}

@@ -76,16 +76,28 @@ function StudentOverview() {
                 hour: "2-digit",
                 minute: "2-digit",
               });
+              const revisions = m.revisions ?? [];
+              const showHistoryToStudent = m.historyPublic && revisions.length > 0;
               return (
                 <div
                   key={m.id}
                   className="flex flex-wrap items-center gap-3 rounded-lg border border-border/60 bg-background/40 p-3"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold">{m.title}</p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="truncate text-sm font-semibold">{m.title}</p>
+                      {revisions.length > 0 && (
+                        <Badge variant="secondary" className="text-[10px]">
+                          {t("student.meetings.edited.badge")}
+                        </Badge>
+                      )}
+                    </div>
                     <p className="text-xs text-muted-foreground">
                       {m.className} · {when} · {m.durationMin} {t("student.meetings.min")}
                     </p>
+                    {showHistoryToStudent && (
+                      <StudentMeetingHistory meeting={m} />
+                    )}
                   </div>
                   <Button asChild size="sm" className="gap-1.5">
                     <a href={m.zoomUrl} target="_blank" rel="noreferrer">

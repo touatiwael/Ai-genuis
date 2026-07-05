@@ -10,8 +10,10 @@ import { MathBlock } from "@/components/math";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { LESSONS, TOPIC_MASTERY, WEEKLY_ACTIVITY } from "@/lib/student-data";
-import { useUpcomingMeetingsForClasses } from "@/lib/meetings-store";
+import { useUpcomingMeetingsForClasses, type ZoomMeeting } from "@/lib/meetings-store";
 import { CLASSES } from "@/lib/teacher-data";
+import { useState } from "react";
+import { History } from "lucide-react";
 
 export const Route = createFileRoute("/student/")({
   head: () => ({

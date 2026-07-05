@@ -524,6 +524,15 @@ const dictionaries: Record<Lang, Dict> = {
     "tutor.export_error": "ما نجمتش نصدّر المحادثة.",
     "tutor.export_user": "التلميذ",
     "tutor.export_ai": "التيوتور",
+    "tutor.exercise_badge": "تمرين",
+    "tutor.copy": "انسخ",
+    "tutor.copied": "التمرين تنسخ",
+    "tutor.similar": "تمرين مشابه",
+    "tutor.similar_prompt": "اعطيني تمرين مشابه لهذا، بنفس مستوى الصعوبة، أما بأرقام وسياق مختلفين. اعطيني كان نص التمرين.",
+    "tutor.correction": "الحل",
+    "tutor.correction_prompt": "اعطيني الحل الكامل والمفصّل متاع التمرين اللي فات، خطوة خطوة، مع الجواب النهائي بالواضح.",
+    "tutor.download_exercise": "نزّل",
+    "tutor.exercise_pdf_title": "تمرين",
 
     // Overview / dashboard
     "overview.tag": "نظرة عامة",

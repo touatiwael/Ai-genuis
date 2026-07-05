@@ -227,23 +227,79 @@ function TutorLayout({ activeId, setActiveId, threads, lang, t }: LayoutProps) {
 
         <form
           onSubmit={(e) => { e.preventDefault(); send(input); }}
-          className="flex items-end gap-2 border-t border-border/60 p-3"
+          className="border-t border-border/60 p-3"
         >
-          <Textarea
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); }
-            }}
-            placeholder={t("tutor.placeholder")}
-            rows={1}
-            className="min-h-[44px] resize-none text-sm"
-          />
-          <Button type="submit" size="icon" disabled={!input.trim() || busy} aria-label={t("tutor.send")}>
-            <Send className="h-4 w-4" />
-          </Button>
+          {attachments.length > 0 && (
+            <div className="mb-2 flex flex-wrap gap-2">
+              {attachments.map((f, idx) => (
+                <div
+                  key={`${f.name}-${idx}`}
+                  className="flex items-center gap-2 rounded-lg border border-border/60 bg-surface/60 px-2 py-1 text-xs"
+                >
+                  <Paperclip className="h-3 w-3 text-primary" />
+                  <span className="max-w-[180px] truncate">{f.name}</span>
+                  <span className="text-muted-foreground">{formatBytes(f.size)}</span>
+                  <button
+                    type="button"
+                    onClick={() => setAttachments((prev) => prev.filter((_, i) => i !== idx))}
+                    aria-label={t("tutor.remove_file")}
+                    className="rounded p-0.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="flex items-end gap-2">
+            <input
+              ref={fileInputRef}
+              type="file"
+              multiple
+              accept="*/*"
+              className="hidden"
+              onChange={(e) => {
+                addFiles(e.target.files);
+                e.target.value = "";
+              }}
+            />
+            <Button
+              type="button"
+              size="icon"
+              variant="ghost"
+              onClick={() => fileInputRef.current?.click()}
+              aria-label={t("tutor.attach")}
+              title={t("tutor.attach")}
+            >
+              <Paperclip className="h-4 w-4" />
+            </Button>
+            <Textarea
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); }
+              }}
+              placeholder={t("tutor.placeholder")}
+              rows={1}
+              className="min-h-[44px] resize-none text-sm"
+            />
+            <Button
+              type="submit"
+              size="icon"
+              disabled={(!input.trim() && attachments.length === 0) || busy}
+              aria-label={t("tutor.send")}
+            >
+              <Send className="h-4 w-4" />
+            </Button>
+          </div>
         </form>
       </Card>
     </div>
   );
+}
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }

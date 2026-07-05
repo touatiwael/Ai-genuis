@@ -30,6 +30,7 @@ import { useI18n } from "@/lib/i18n";
 import {
   addMeeting,
   deleteMeeting,
+  setMeetingHistoryPublic,
   updateMeeting,
   useMeetings,
   type ZoomMeeting,

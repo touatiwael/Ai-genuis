@@ -98,6 +98,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "MathGenius AI — Master math with a Socratic AI tutor" },
+      { name: "description", content: "MathGenius AI guides students to the answer with a Socratic tutor built for math." },
+      { property: "og:description", content: "MathGenius AI guides students to the answer with a Socratic tutor built for math." },
+      { name: "twitter:description", content: "MathGenius AI guides students to the answer with a Socratic tutor built for math." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/aee7db14-a551-467d-9546-22fd9438104e/id-preview-e7c868dc--edac36d8-9d81-4737-a475-ec08e8fcb3b4.lovable.app-1783276214232.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/aee7db14-a551-467d-9546-22fd9438104e/id-preview-e7c868dc--edac36d8-9d81-4737-a475-ec08e8fcb3b4.lovable.app-1783276214232.png" },
     ],
 
     links: [

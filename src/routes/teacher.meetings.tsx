@@ -1,0 +1,326 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { motion } from "framer-motion";
+import { CalendarClock, Copy, ExternalLink, Send, Trash2, Video } from "lucide-react";
+import { useMemo, useState, type FormEvent } from "react";
+import { toast } from "sonner";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { useAuth } from "@/lib/auth";
+import { useI18n } from "@/lib/i18n";
+import { addMeeting, deleteMeeting, useMeetings } from "@/lib/meetings-store";
+import { CLASSES, STUDENTS } from "@/lib/teacher-data";
+
+export const Route = createFileRoute("/teacher/meetings")({
+  head: () => ({ meta: [{ title: "MathGenius AI — Zoom" }] }),
+  component: MeetingsPage,
+});
+
+const isZoomUrl = (s: string) => /^https?:\/\/([a-z0-9-]+\.)?zoom\.(us|com)\//i.test(s.trim());
+
+function MeetingsPage() {
+  const { t, lang } = useI18n();
+  const { user } = useAuth();
+  const meetings = useMeetings();
+
+  const [className, setClassName] = useState(CLASSES[0]?.name ?? "");
+  const [title, setTitle] = useState("");
+  const [startsAt, setStartsAt] = useState("");
+  const [durationMin, setDurationMin] = useState(60);
+  const [zoomUrl, setZoomUrl] = useState("");
+  const [notes, setNotes] = useState("");
+
+  const localeTag = lang === "tn" ? "ar-TN" : "fr-FR";
+
+  const rosterCount = useMemo(
+    () => STUDENTS.filter((s) => s.className === className).length,
+    [className],
+  );
+
+  const reset = () => {
+    setTitle("");
+    setStartsAt("");
+    setDurationMin(60);
+    setZoomUrl("");
+    setNotes("");
+  };
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!title.trim() || !startsAt || !className || !zoomUrl.trim()) {
+      toast.error(t("teacher.meetings.err.required"));
+      return;
+    }
+    if (!isZoomUrl(zoomUrl)) {
+      toast.error(t("teacher.meetings.err.zoom"));
+      return;
+    }
+    const meeting = addMeeting({
+      title: title.trim(),
+      className,
+      startsAt: new Date(startsAt).toISOString(),
+      durationMin: Number(durationMin) || 60,
+      zoomUrl: zoomUrl.trim(),
+      notes: notes.trim() || undefined,
+      createdByEmail: user?.email,
+    });
+    toast.success(
+      t("teacher.meetings.toast.sent", { title: meeting.title, n: rosterCount }),
+      { description: t("teacher.meetings.toast.desc") },
+    );
+    reset();
+  };
+
+  const upcoming = meetings.filter(
+    (m) => new Date(m.startsAt).getTime() + m.durationMin * 60_000 > Date.now(),
+  );
+  const past = meetings.filter(
+    (m) => new Date(m.startsAt).getTime() + m.durationMin * 60_000 <= Date.now(),
+  );
+
+  return (
+    <div className="mx-auto max-w-7xl px-6 py-8">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p className="font-mono text-xs uppercase tracking-widest text-primary">
+            {t("teacher.meetings.tag")}
+          </p>
+          <h1 className="mt-2 font-display text-3xl font-bold md:text-4xl">
+            {t("teacher.meetings.title")}
+          </h1>
+          <p className="mt-2 text-muted-foreground">{t("teacher.meetings.subtitle")}</p>
+        </div>
+      </div>
+
+      <div className="mt-8 grid gap-6 lg:grid-cols-5">
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 font-display">
+              <Video className="h-5 w-5 text-primary" />
+              {t("teacher.meetings.form.title")}
+            </CardTitle>
+            <CardDescription>{t("teacher.meetings.form.desc")}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={submit} className="space-y-4">
+              <div className="space-y-2">
+                <Label>{t("teacher.meetings.field.class")}</Label>
+                <Select value={className} onValueChange={setClassName}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {CLASSES.map((c) => (
+                      <SelectItem key={c.id} value={c.name}>
+                        {c.name} ({c.studentCount})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="mt-title">{t("teacher.meetings.field.title")}</Label>
+                <Input
+                  id="mt-title"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder={t("teacher.meetings.field.title.ph")}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-2">
+                  <Label htmlFor="mt-when">{t("teacher.meetings.field.when")}</Label>
+                  <Input
+                    id="mt-when"
+                    type="datetime-local"
+                    value={startsAt}
+                    onChange={(e) => setStartsAt(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="mt-dur">{t("teacher.meetings.field.duration")}</Label>
+                  <Input
+                    id="mt-dur"
+                    type="number"
+                    min={15}
+                    max={240}
+                    step={15}
+                    value={durationMin}
+                    onChange={(e) => setDurationMin(Number(e.target.value))}
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="mt-url">{t("teacher.meetings.field.zoom")}</Label>
+                <Input
+                  id="mt-url"
+                  type="url"
+                  value={zoomUrl}
+                  onChange={(e) => setZoomUrl(e.target.value)}
+                  placeholder="https://us02web.zoom.us/j/…"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="mt-notes">{t("teacher.meetings.field.notes")}</Label>
+                <Textarea
+                  id="mt-notes"
+                  rows={3}
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder={t("teacher.meetings.field.notes.ph")}
+                />
+              </div>
+
+              <div className="rounded-md border border-border/60 bg-surface/40 p-3 text-xs text-muted-foreground">
+                {t("teacher.meetings.will_notify", { n: rosterCount })}
+              </div>
+
+              <Button type="submit" className="w-full gap-2">
+                <Send className="h-4 w-4" />
+                {t("teacher.meetings.submit")}
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+
+        <div className="space-y-6 lg:col-span-3">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 font-display">
+                <CalendarClock className="h-5 w-5 text-primary" />
+                {t("teacher.meetings.upcoming")}
+              </CardTitle>
+              <CardDescription>
+                {t("teacher.meetings.upcoming.count", { n: upcoming.length })}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {upcoming.length === 0 ? (
+                <p className="rounded-md border border-dashed border-border/60 p-6 text-center text-sm text-muted-foreground">
+                  {t("teacher.meetings.empty")}
+                </p>
+              ) : (
+                upcoming.map((m, i) => (
+                  <MeetingRow key={m.id} m={m} i={i} localeTag={localeTag} />
+                ))
+              )}
+            </CardContent>
+          </Card>
+
+          {past.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="font-display text-base text-muted-foreground">
+                  {t("teacher.meetings.past")}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {past.slice(0, 6).map((m, i) => (
+                  <MeetingRow key={m.id} m={m} i={i} localeTag={localeTag} past />
+                ))}
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MeetingRow({
+  m,
+  i,
+  localeTag,
+  past,
+}: {
+  m: ReturnType<typeof useMeetings>[number];
+  i: number;
+  localeTag: string;
+  past?: boolean;
+}) {
+  const { t } = useI18n();
+  const date = new Date(m.startsAt);
+  const when = date.toLocaleString(localeTag, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: i * 0.04 }}
+      className="flex flex-wrap items-start gap-3 rounded-lg border border-border/60 bg-surface/40 p-4"
+    >
+      <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary/15 text-primary">
+        <Video className="h-5 w-5" />
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="truncate font-display text-base font-semibold">{m.title}</p>
+          <Badge variant="outline" className="text-[10px]">
+            {m.className}
+          </Badge>
+        </div>
+        <p className="mt-0.5 text-xs text-muted-foreground">
+          {when} · {m.durationMin} {t("teacher.meetings.min")}
+        </p>
+        {m.notes && <p className="mt-2 text-sm text-muted-foreground">{m.notes}</p>}
+        <p dir="ltr" className="mt-2 truncate font-mono text-xs text-primary">
+          {m.zoomUrl}
+        </p>
+      </div>
+      <div className="flex shrink-0 items-center gap-1">
+        <Button
+          size="icon"
+          variant="ghost"
+          aria-label={t("teacher.meetings.action.copy")}
+          onClick={() => {
+            void navigator.clipboard.writeText(m.zoomUrl);
+            toast.success(t("teacher.meetings.action.copied"));
+          }}
+        >
+          <Copy className="h-4 w-4" />
+        </Button>
+        <Button size="icon" variant="ghost" asChild aria-label={t("teacher.meetings.action.open")}>
+          <a href={m.zoomUrl} target="_blank" rel="noreferrer">
+            <ExternalLink className="h-4 w-4" />
+          </a>
+        </Button>
+        {!past && (
+          <Button
+            size="icon"
+            variant="ghost"
+            aria-label={t("teacher.meetings.action.delete")}
+            onClick={() => {
+              if (window.confirm(t("teacher.meetings.confirm.delete"))) {
+                deleteMeeting(m.id);
+                toast.success(t("teacher.meetings.deleted"));
+              }
+            }}
+          >
+            <Trash2 className="h-4 w-4 text-destructive" />
+          </Button>
+        )}
+      </div>
+    </motion.div>
+  );
+}

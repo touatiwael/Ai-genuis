@@ -24,6 +24,7 @@ import { Route as StudentIndexRouteImport } from './routes/student.index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as TeacherSettingsRouteImport } from './routes/teacher.settings'
 import { Route as TeacherProfileRouteImport } from './routes/teacher.profile'
+import { Route as TeacherMeetingsRouteImport } from './routes/teacher.meetings'
 import { Route as TeacherClassesRouteImport } from './routes/teacher.classes'
 import { Route as TeacherAssignmentsRouteImport } from './routes/teacher.assignments'
 import { Route as TeacherAnalyticsRouteImport } from './routes/teacher.analytics'
@@ -114,6 +115,11 @@ const TeacherSettingsRoute = TeacherSettingsRouteImport.update({
 const TeacherProfileRoute = TeacherProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => TeacherRoute,
+} as any)
+const TeacherMeetingsRoute = TeacherMeetingsRouteImport.update({
+  id: '/meetings',
+  path: '/meetings',
   getParentRoute: () => TeacherRoute,
 } as any)
 const TeacherClassesRoute = TeacherClassesRouteImport.update({
@@ -226,6 +232,7 @@ export interface FileRoutesByFullPath {
   '/teacher/analytics': typeof TeacherAnalyticsRoute
   '/teacher/assignments': typeof TeacherAssignmentsRoute
   '/teacher/classes': typeof TeacherClassesRoute
+  '/teacher/meetings': typeof TeacherMeetingsRoute
   '/teacher/profile': typeof TeacherProfileRoute
   '/teacher/settings': typeof TeacherSettingsRoute
   '/admin/': typeof AdminIndexRoute
@@ -256,6 +263,7 @@ export interface FileRoutesByTo {
   '/teacher/analytics': typeof TeacherAnalyticsRoute
   '/teacher/assignments': typeof TeacherAssignmentsRoute
   '/teacher/classes': typeof TeacherClassesRoute
+  '/teacher/meetings': typeof TeacherMeetingsRoute
   '/teacher/profile': typeof TeacherProfileRoute
   '/teacher/settings': typeof TeacherSettingsRoute
   '/admin': typeof AdminIndexRoute
@@ -290,6 +298,7 @@ export interface FileRoutesById {
   '/teacher/analytics': typeof TeacherAnalyticsRoute
   '/teacher/assignments': typeof TeacherAssignmentsRoute
   '/teacher/classes': typeof TeacherClassesRoute
+  '/teacher/meetings': typeof TeacherMeetingsRoute
   '/teacher/profile': typeof TeacherProfileRoute
   '/teacher/settings': typeof TeacherSettingsRoute
   '/admin/': typeof AdminIndexRoute
@@ -325,6 +334,7 @@ export interface FileRouteTypes {
     | '/teacher/analytics'
     | '/teacher/assignments'
     | '/teacher/classes'
+    | '/teacher/meetings'
     | '/teacher/profile'
     | '/teacher/settings'
     | '/admin/'
@@ -355,6 +365,7 @@ export interface FileRouteTypes {
     | '/teacher/analytics'
     | '/teacher/assignments'
     | '/teacher/classes'
+    | '/teacher/meetings'
     | '/teacher/profile'
     | '/teacher/settings'
     | '/admin'
@@ -388,6 +399,7 @@ export interface FileRouteTypes {
     | '/teacher/analytics'
     | '/teacher/assignments'
     | '/teacher/classes'
+    | '/teacher/meetings'
     | '/teacher/profile'
     | '/teacher/settings'
     | '/admin/'
@@ -518,6 +530,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/teacher/profile'
       preLoaderRoute: typeof TeacherProfileRouteImport
+      parentRoute: typeof TeacherRoute
+    }
+    '/teacher/meetings': {
+      id: '/teacher/meetings'
+      path: '/meetings'
+      fullPath: '/teacher/meetings'
+      preLoaderRoute: typeof TeacherMeetingsRouteImport
       parentRoute: typeof TeacherRoute
     }
     '/teacher/classes': {
@@ -678,6 +697,7 @@ interface TeacherRouteChildren {
   TeacherAnalyticsRoute: typeof TeacherAnalyticsRoute
   TeacherAssignmentsRoute: typeof TeacherAssignmentsRoute
   TeacherClassesRoute: typeof TeacherClassesRoute
+  TeacherMeetingsRoute: typeof TeacherMeetingsRoute
   TeacherProfileRoute: typeof TeacherProfileRoute
   TeacherSettingsRoute: typeof TeacherSettingsRoute
   TeacherIndexRoute: typeof TeacherIndexRoute
@@ -687,6 +707,7 @@ const TeacherRouteChildren: TeacherRouteChildren = {
   TeacherAnalyticsRoute: TeacherAnalyticsRoute,
   TeacherAssignmentsRoute: TeacherAssignmentsRoute,
   TeacherClassesRoute: TeacherClassesRoute,
+  TeacherMeetingsRoute: TeacherMeetingsRoute,
   TeacherProfileRoute: TeacherProfileRoute,
   TeacherSettingsRoute: TeacherSettingsRoute,
   TeacherIndexRoute: TeacherIndexRoute,

@@ -123,8 +123,8 @@ export function updateMeeting(
   const fields: MeetingField[] = ["title", "className", "startsAt", "durationMin", "zoomUrl", "notes"];
   const changes: MeetingRevision["changes"] = [];
   for (const f of fields) {
-    const before = (current as Record<string, unknown>)[f];
-    const after = (merged as Record<string, unknown>)[f];
+    const before = (current as unknown as Record<string, unknown>)[f];
+    const after = (merged as unknown as Record<string, unknown>)[f];
     if ((before ?? "") !== (after ?? "")) {
       changes.push({ field: f, from: String(before ?? ""), to: String(after ?? "") });
     }

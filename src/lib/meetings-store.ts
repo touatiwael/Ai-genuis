@@ -25,7 +25,7 @@ export interface ZoomMeeting {
 
 export interface StudentNotification {
   id: string;
-  kind: "meeting" | "info";
+  kind: "meeting" | "meeting-edit" | "info";
   title: string;
   message: string;
   meetingId?: string;

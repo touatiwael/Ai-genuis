@@ -320,6 +320,26 @@ function MeetingRow({
           {m.zoomUrl}
         </p>
 
+        {!past && (
+          <div className="mt-3 flex items-center gap-2">
+            <Switch
+              id={`hist-pub-${m.id}`}
+              checked={m.historyPublic ?? false}
+              onCheckedChange={(v) => {
+                setMeetingHistoryPublic(m.id, v);
+                toast.success(
+                  v
+                    ? t("teacher.meetings.history.public.on")
+                    : t("teacher.meetings.history.public.off"),
+                );
+              }}
+            />
+            <Label htmlFor={`hist-pub-${m.id}`} className="text-xs text-muted-foreground">
+              {t("teacher.meetings.history.public.label")}
+            </Label>
+          </div>
+        )}
+
         {revisions.length > 0 && (
           <div className="mt-3">
             <button

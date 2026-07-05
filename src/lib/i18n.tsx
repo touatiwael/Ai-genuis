@@ -127,6 +127,7 @@ const dictionaries: Record<Lang, Dict> = {
     "tutor.correction_prompt": "Donne-moi la correction complète et détaillée de l'exercice précédent, étape par étape, avec la réponse finale clairement indiquée.",
     "tutor.download_exercise": "Télécharger",
     "tutor.exercise_pdf_title": "Exercice",
+    "tutor.explanation_pdf_title": "Explication / Correction",
 
     // Overview / dashboard
     "overview.tag": "Vue d'ensemble",
@@ -533,6 +534,7 @@ const dictionaries: Record<Lang, Dict> = {
     "tutor.correction_prompt": "اعطيني الحل الكامل والمفصّل متاع التمرين اللي فات، خطوة خطوة، مع الجواب النهائي بالواضح.",
     "tutor.download_exercise": "نزّل",
     "tutor.exercise_pdf_title": "تمرين",
+    "tutor.explanation_pdf_title": "تفسير / إصلاح",
 
     // Overview / dashboard
     "overview.tag": "نظرة عامة",

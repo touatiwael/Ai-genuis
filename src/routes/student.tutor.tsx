@@ -242,6 +242,7 @@ function TutorLayout({ activeId, setActiveId, threads, lang, t }: LayoutProps) {
               .join("");
             const isExercise = m.role === "assistant" && /^\s*\[EXERCISE\]/i.test(rawText);
             const text = isExercise ? rawText.replace(/^\s*\[EXERCISE\]\s*/i, "") : rawText;
+            const containsMath = text.includes("$") || text.includes("\\[") || text.includes("\\(");
             return (
               <motion.div
                 key={m.id}
@@ -278,13 +279,14 @@ function TutorLayout({ activeId, setActiveId, threads, lang, t }: LayoutProps) {
                       text
                     )}
                   </div>
-                  {isExercise && (
+                  {m.role === "assistant" && (isExercise || containsMath) && (
                     <ExerciseActions
                       text={text}
                       t={t}
                       onSimilar={() => send(t("tutor.similar_prompt"))}
                       onCorrection={() => send(t("tutor.correction_prompt"))}
                       busy={busy}
+                      isExercise={isExercise}
                     />
                   )}
                 </div>
@@ -388,9 +390,10 @@ interface ExerciseActionsProps {
   onSimilar: () => void;
   onCorrection: () => void;
   busy: boolean;
+  isExercise: boolean;
 }
 
-function ExerciseActions({ text, t, onSimilar, onCorrection, busy }: ExerciseActionsProps) {
+function ExerciseActions({ text, t, onSimilar, onCorrection, busy, isExercise }: ExerciseActionsProps) {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(text);
@@ -403,9 +406,10 @@ function ExerciseActions({ text, t, onSimilar, onCorrection, busy }: ExerciseAct
   const downloadPdf = async () => {
     try {
       const { exportBlocksToPdf } = await import("@/lib/pdf-export");
-      const fileName = `mathgenius-exercise-${Date.now()}.pdf`;
+      const title = !isExercise ? t("tutor.explanation_pdf_title") : t("tutor.exercise_pdf_title");
+      const fileName = `mathgenius-${!isExercise ? "explanation" : "exercise"}-${Date.now()}.pdf`;
       await exportBlocksToPdf({
-        title: t("tutor.exercise_pdf_title"),
+        title,
         subtitle: new Date().toLocaleString(),
         blocks: [{ text }],
         fileName,
@@ -417,21 +421,24 @@ function ExerciseActions({ text, t, onSimilar, onCorrection, busy }: ExerciseAct
     }
   };
 
-
   return (
     <div className="flex flex-wrap gap-1.5">
       <Button size="sm" variant="outline" onClick={copy} className="h-7 gap-1 px-2 text-xs">
         <Copy className="h-3 w-3" />
         {t("tutor.copy")}
       </Button>
-      <Button size="sm" variant="outline" onClick={onSimilar} disabled={busy} className="h-7 gap-1 px-2 text-xs">
-        <RefreshCw className="h-3 w-3" />
-        {t("tutor.similar")}
-      </Button>
-      <Button size="sm" variant="outline" onClick={onCorrection} disabled={busy} className="h-7 gap-1 px-2 text-xs">
-        <Wand2 className="h-3 w-3" />
-        {t("tutor.correction")}
-      </Button>
+      {isExercise && (
+        <>
+          <Button size="sm" variant="outline" onClick={onSimilar} disabled={busy} className="h-7 gap-1 px-2 text-xs">
+            <RefreshCw className="h-3 w-3" />
+            {t("tutor.similar")}
+          </Button>
+          <Button size="sm" variant="outline" onClick={onCorrection} disabled={busy} className="h-7 gap-1 px-2 text-xs">
+            <Wand2 className="h-3 w-3" />
+            {t("tutor.correction")}
+          </Button>
+        </>
+      )}
       <Button size="sm" variant="outline" onClick={downloadPdf} className="h-7 gap-1 px-2 text-xs">
         <FileDown className="h-3 w-3" />
         {t("tutor.download_exercise")}

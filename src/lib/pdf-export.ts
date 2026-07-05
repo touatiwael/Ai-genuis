@@ -149,13 +149,14 @@ export async function exportBlocksToPdf(opts: ExportOpts): Promise<void> {
     }
 
     doc.open();
-    doc.write(`<!doctype html><html><head><meta charset="utf-8"/>${
-      katexHref ? `<link rel="stylesheet" href="${katexHref}"/>` : ""
-    }<style>
-      html,body{margin:0;padding:0;background:#ffffff;color:#0f172a;}
-      body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:14px;line-height:1.55;padding:32px;width:756px;box-sizing:border-box;}
-      .katex{color:#0f172a;}
-    </style></head><body>${body.join("")}</body></html>`);
+    doc.write(`<!doctype html><html><head><meta charset="utf-8"/>
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.css"/>
+      ${katexHref ? `<link rel="stylesheet" href="${katexHref}"/>` : ""}
+      <style>
+        html,body{margin:0;padding:0;background:#ffffff;color:#0f172a;}
+        body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:14px;line-height:1.55;padding:32px;width:756px;box-sizing:border-box;}
+        .katex{color:#0f172a;}
+      </style></head><body>${body.join("")}</body></html>`);
     doc.close();
 
     // Wait for stylesheet + fonts to load.

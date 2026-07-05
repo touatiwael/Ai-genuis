@@ -27,7 +27,7 @@ export default defineTool({
     const difficulty = xp < 200 ? "easy" : xp < 800 ? "medium" : xp < 2000 ? "hard" : "expert";
     const language =
       lang === "tn"
-        ? "Rédige la question et les choix en tunisien (darija tunisienne, écriture arabe)."
+        ? "Rédige la question et les choix en tunisien (darija tunisienne, écriture arabe uniquement). N'utilise aucune autre écriture (comme l'hindi) ni d'autres dialectes maghrébins."
         : "Rédige la question et les choix en français.";
     const prompt = `Génère une question de mathématiques à choix multiples.
 Niveau: ${difficulty}.

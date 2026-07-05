@@ -42,8 +42,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signIn: AuthState["signIn"] = async (email) => {
-    // Mock: infer role from email prefix (teacher@, admin@), default student.
-    const role: Role = email.startsWith("admin@") ? "admin" : email.startsWith("teacher@") ? "teacher" : "student";
+    // Mock: infer role from email. Accepts "admin"/"teacher" shortcuts or admin@/teacher@ prefixes.
+    const normalized = email.trim().toLowerCase();
+    const role: Role =
+      normalized === "admin" || normalized.startsWith("admin@")
+        ? "admin"
+        : normalized === "teacher" || normalized.startsWith("teacher@")
+          ? "teacher"
+          : "student";
     const u: AuthUser = {
       id: crypto.randomUUID(),
       email,

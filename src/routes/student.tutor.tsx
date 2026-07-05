@@ -287,7 +287,13 @@ function TutorLayout({ activeId, setActiveId, threads, lang, t }: LayoutProps) {
                         {t("tutor.exercise_badge")}
                       </div>
                     )}
-                    {isExercise ? <div>{text}</div> : text}
+                    {isExercise ? (
+                      <div><MathText text={text} /></div>
+                    ) : m.role === "assistant" ? (
+                      <MathText text={text} />
+                    ) : (
+                      text
+                    )}
                   </div>
                   {isExercise && (
                     <ExerciseActions

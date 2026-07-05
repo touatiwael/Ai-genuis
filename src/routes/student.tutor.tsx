@@ -227,10 +227,23 @@ function TutorLayout({ activeId, setActiveId, threads, lang, t }: LayoutProps) {
             <p className="font-mono text-xs uppercase tracking-widest text-primary">{t("tutor.title")}</p>
             <p className="text-sm text-muted-foreground">{t("tutor.subtitle")}</p>
           </div>
-          <Button size="sm" variant="outline" onClick={newThread} className="gap-1 md:hidden">
-            <MessageSquarePlus className="h-4 w-4" />
-            {t("tutor.new")}
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={exportPdf}
+              className="gap-1.5"
+              aria-label={t("tutor.export_pdf")}
+              title={t("tutor.export_pdf")}
+            >
+              <Download className="h-4 w-4" />
+              <span className="hidden sm:inline">{t("tutor.export_pdf")}</span>
+            </Button>
+            <Button size="sm" variant="outline" onClick={newThread} className="gap-1 md:hidden">
+              <MessageSquarePlus className="h-4 w-4" />
+              {t("tutor.new")}
+            </Button>
+          </div>
         </div>
 
         <div ref={scrollRef} className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">

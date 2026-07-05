@@ -761,6 +761,15 @@ const dictionaries: Record<Lang, Dict> = {
     "teacher.meetings.updated": "« {title} » تبدّلت — {n} تلميذ توصلهم تنبيه",
     "teacher.meetings.confirm.delete": "تحذف الحصة و تلغي التنبيه؟",
     "teacher.meetings.deleted": "الحصة تحذفت",
+    "teacher.meetings.history.show": "شوف تاريخ التبديلات",
+    "teacher.meetings.history.hide": "خبّي التاريخ",
+    "teacher.meetings.history.edits": "{n} تبديل",
+    "teacher.meetings.history.field.title": "العنوان",
+    "teacher.meetings.history.field.className": "القسم",
+    "teacher.meetings.history.field.startsAt": "الوقت",
+    "teacher.meetings.history.field.durationMin": "المدة (د)",
+    "teacher.meetings.history.field.zoomUrl": "رابط زووم",
+    "teacher.meetings.history.field.notes": "ملاحظات",
 
     // Student — upcoming Zoom
     "student.meetings.title": "الحصص الجايّة على زووم",

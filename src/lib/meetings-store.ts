@@ -1,5 +1,14 @@
 import { useSyncExternalStore } from "react";
 
+export type MeetingField = "title" | "className" | "startsAt" | "durationMin" | "zoomUrl" | "notes";
+
+export interface MeetingRevision {
+  id: string;
+  ts: number;
+  editedByEmail?: string;
+  changes: Array<{ field: MeetingField; from: string; to: string }>;
+}
+
 export interface ZoomMeeting {
   id: string;
   title: string;
@@ -10,6 +19,7 @@ export interface ZoomMeeting {
   notes?: string;
   createdAt: number;
   createdByEmail?: string;
+  revisions?: MeetingRevision[];
 }
 
 export interface StudentNotification {

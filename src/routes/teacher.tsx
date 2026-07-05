@@ -34,10 +34,10 @@ function TeacherLayout() {
               <Button
                 size="sm"
                 className="hidden gap-1.5 sm:inline-flex"
-                onClick={() => toast.success("Assignment composer coming online soon")}
+                onClick={() => toast.success(t("teacher.assignments.new.toast"))}
               >
                 <Plus className="h-4 w-4" />
-                <span>New assignment</span>
+                <span>{t("teacher.header.new_assignment")}</span>
               </Button>
               <PrefsToggle />
               <Button

@@ -50,7 +50,7 @@ function TeacherLayout() {
                 }}
               >
                 <LogOut className="h-4 w-4" />
-                <span className="hidden sm:inline">Sign out</span>
+                <span className="hidden sm:inline">{t("teacher.header.signout")}</span>
               </Button>
             </div>
           </header>

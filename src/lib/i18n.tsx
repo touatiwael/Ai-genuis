@@ -571,6 +571,7 @@ const dictionaries: Record<Lang, Dict> = {
     "teacher.sidebar.overview": "نظرة عامة",
     "teacher.sidebar.classes": "الأقسام",
     "teacher.sidebar.assignments": "الفروض",
+    "teacher.sidebar.meetings": "زووم",
     "teacher.sidebar.analytics": "التحليلات",
     "teacher.sidebar.footer.title": "{n} تلميذ نشيط",
     "teacher.sidebar.footer.desc": "موزّعين على {n} أقسام هالجمعة.",

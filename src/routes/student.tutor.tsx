@@ -254,9 +254,11 @@ function TutorLayout({ activeId, setActiveId, threads, lang, t }: LayoutProps) {
 
         <div ref={scrollRef} className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
           {messages.map((m) => {
-            const text = m.parts
+            const rawText = m.parts
               .map((p) => (p.type === "text" ? p.text : ""))
               .join("");
+            const isExercise = m.role === "assistant" && /^\s*\[EXERCISE\]/i.test(rawText);
+            const text = isExercise ? rawText.replace(/^\s*\[EXERCISE\]\s*/i, "") : rawText;
             return (
               <motion.div
                 key={m.id}
@@ -269,15 +271,32 @@ function TutorLayout({ activeId, setActiveId, threads, lang, t }: LayoutProps) {
                     <Sparkles className="h-4 w-4" />
                   </div>
                 )}
-                <div
-                  className={cn(
-                    "max-w-[80%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-relaxed",
-                    m.role === "user"
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-surface/70 ring-1 ring-border/60",
+                <div className={cn("flex max-w-[80%] flex-col gap-2", m.role === "user" && "items-end")}>
+                  <div
+                    className={cn(
+                      "whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-relaxed",
+                      m.role === "user"
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-surface/70 ring-1 ring-border/60",
+                    )}
+                  >
+                    {isExercise && (
+                      <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-primary/15 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-primary ring-1 ring-primary/30">
+                        <Wand2 className="h-3 w-3" />
+                        {t("tutor.exercise_badge")}
+                      </div>
+                    )}
+                    {isExercise ? <div>{text}</div> : text}
+                  </div>
+                  {isExercise && (
+                    <ExerciseActions
+                      text={text}
+                      t={t}
+                      onSimilar={() => send(t("tutor.similar_prompt"))}
+                      onCorrection={() => send(t("tutor.correction_prompt"))}
+                      busy={busy}
+                    />
                   )}
-                >
-                  {text}
                 </div>
               </motion.div>
             );

@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 
 export type MeetingField = "title" | "className" | "startsAt" | "durationMin" | "zoomUrl" | "notes";
 

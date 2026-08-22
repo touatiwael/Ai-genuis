@@ -38,6 +38,7 @@ import { Route as StudentPracticeRouteImport } from './routes/student.practice'
 import { Route as StudentLessonsRouteImport } from './routes/student.lessons'
 import { Route as ApiVoiceRouteImport } from './routes/api/voice'
 import { Route as ApiTranscribeRouteImport } from './routes/api/transcribe'
+import { Route as ApiDebugAuthStateRouteImport } from './routes/api/debug-auth-state'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiAuthCallbackRouteImport } from './routes/api/auth-callback'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
@@ -189,6 +190,11 @@ const ApiTranscribeRoute = ApiTranscribeRouteImport.update({
   path: '/api/transcribe',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiDebugAuthStateRoute = ApiDebugAuthStateRouteImport.update({
+  id: '/api/debug-auth-state',
+  path: '/api/debug-auth-state',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiChatRoute = ApiChatRouteImport.update({
   id: '/api/chat',
   path: '/api/chat',
@@ -231,6 +237,7 @@ export interface FileRoutesByFullPath {
   '/admin/users': typeof AdminUsersRoute
   '/api/auth-callback': typeof ApiAuthCallbackRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/debug-auth-state': typeof ApiDebugAuthStateRoute
   '/api/transcribe': typeof ApiTranscribeRoute
   '/api/voice': typeof ApiVoiceRoute
   '/student/lessons': typeof StudentLessonsRoute
@@ -264,6 +271,7 @@ export interface FileRoutesByTo {
   '/admin/users': typeof AdminUsersRoute
   '/api/auth-callback': typeof ApiAuthCallbackRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/debug-auth-state': typeof ApiDebugAuthStateRoute
   '/api/transcribe': typeof ApiTranscribeRoute
   '/api/voice': typeof ApiVoiceRoute
   '/student/lessons': typeof StudentLessonsRoute
@@ -301,6 +309,7 @@ export interface FileRoutesById {
   '/admin/users': typeof AdminUsersRoute
   '/api/auth-callback': typeof ApiAuthCallbackRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/debug-auth-state': typeof ApiDebugAuthStateRoute
   '/api/transcribe': typeof ApiTranscribeRoute
   '/api/voice': typeof ApiVoiceRoute
   '/student/lessons': typeof StudentLessonsRoute
@@ -339,6 +348,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/api/auth-callback'
     | '/api/chat'
+    | '/api/debug-auth-state'
     | '/api/transcribe'
     | '/api/voice'
     | '/student/lessons'
@@ -372,6 +382,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/api/auth-callback'
     | '/api/chat'
+    | '/api/debug-auth-state'
     | '/api/transcribe'
     | '/api/voice'
     | '/student/lessons'
@@ -408,6 +419,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/api/auth-callback'
     | '/api/chat'
+    | '/api/debug-auth-state'
     | '/api/transcribe'
     | '/api/voice'
     | '/student/lessons'
@@ -442,6 +454,7 @@ export interface RootRouteChildren {
   VerifyEmailRoute: typeof VerifyEmailRoute
   ApiAuthCallbackRoute: typeof ApiAuthCallbackRoute
   ApiChatRoute: typeof ApiChatRoute
+  ApiDebugAuthStateRoute: typeof ApiDebugAuthStateRoute
   ApiTranscribeRoute: typeof ApiTranscribeRoute
   ApiVoiceRoute: typeof ApiVoiceRoute
 }
@@ -651,6 +664,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTranscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/debug-auth-state': {
+      id: '/api/debug-auth-state'
+      path: '/api/debug-auth-state'
+      fullPath: '/api/debug-auth-state'
+      preLoaderRoute: typeof ApiDebugAuthStateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/chat': {
       id: '/api/chat'
       path: '/api/chat'
@@ -768,6 +788,7 @@ const rootRouteChildren: RootRouteChildren = {
   VerifyEmailRoute: VerifyEmailRoute,
   ApiAuthCallbackRoute: ApiAuthCallbackRoute,
   ApiChatRoute: ApiChatRoute,
+  ApiDebugAuthStateRoute: ApiDebugAuthStateRoute,
   ApiTranscribeRoute: ApiTranscribeRoute,
   ApiVoiceRoute: ApiVoiceRoute,
 }

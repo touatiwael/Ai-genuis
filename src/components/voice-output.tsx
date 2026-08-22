@@ -18,24 +18,61 @@ export function VoiceOutput({ text, lang = "tn", className, autoPlay = false }: 
   useEffect(() => {
     return () => {
       if (activePlayback?.setState === setState) stopActivePlayback();
+      if (browserUtterance?.setState === setState) stopBrowserTts();
     };
   }, []);
 
   const stop = () => {
     if (activePlayback?.setState === setState) stopActivePlayback();
+    if (browserUtterance?.setState === setState) stopBrowserTts();
     setState("idle");
+  };
+
+  const togglePause = () => {
+    // Backend audio path
+    const backend = activePlayback?.setState === setState ? activePlayback.audio : null;
+    if (state === "speaking" && backend) {
+      backend.pause();
+      setState("paused");
+      return;
+    }
+    if (state === "paused" && backend) {
+      void backend.play();
+      setState("speaking");
+      return;
+    }
+    // Browser TTS path: pause/resume via speechSynthesis
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      if (state === "speaking") {
+        window.speechSynthesis.pause();
+        setState("paused");
+      } else if (state === "paused") {
+        window.speechSynthesis.resume();
+        setState("speaking");
+      }
+    }
   };
 
   const play = async () => {
     stopActivePlayback();
+    stopBrowserTts();
     setState("loading");
+    const speechText = toSpeechText(text, lang);
+
+    // Try the server TTS first (best quality). If it fails for any reason
+    // (Gemini locale not supported, network, rate limit), fall back to the
+    // browser's built-in speechSynthesis so the user can still hear the
+    // answer. Free, no API key, supports Arabic in every modern browser.
     try {
       const response = await fetch("/api/voice", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ text: toSpeechText(text, lang), lang }),
+        body: JSON.stringify({ text: speechText, lang }),
       });
-      if (!response.ok) throw new Error(await response.text());
+      if (!response.ok) {
+        const errMsg = await response.text();
+        throw new Error(errMsg || `Voice API ${response.status}`);
+      }
 
       const result = (await response.json()) as { audio: string; mimeType?: string };
       const audio = new Audio(URL.createObjectURL(audioBlob(result.audio, result.mimeType)));
@@ -53,13 +90,14 @@ export function VoiceOutput({ text, lang = "tn", className, autoPlay = false }: 
       audio.onerror = () => {
         URL.revokeObjectURL(url);
         if (activePlayback?.audio === audio) activePlayback = null;
-        setState("idle");
-        toast.error("Gemini voice playback failed.");
+        playBrowserTts(speechText, lang, setState);
       };
       await audio.play();
-    } catch (error) {
-      setState("idle");
-      toast.error(error instanceof Error ? error.message : "Gemini voice generation failed.");
+    } catch (err) {
+      // Backend TTS didn't work (e.g. Gemini preview model rejecting Arabic).
+      // Fall back to the browser's Web Speech API so the user still gets audio.
+      console.warn("[voice-output] backend TTS failed, falling back to browser TTS:", err);
+      playBrowserTts(speechText, lang, setState);
     }
   };
 
@@ -68,17 +106,6 @@ export function VoiceOutput({ text, lang = "tn", className, autoPlay = false }: 
   }, [autoPlay, text]);
 
   if (!text.trim()) return null;
-
-  const togglePause = () => {
-    const audio = activePlayback?.setState === setState ? activePlayback.audio : null;
-    if (state === "speaking" && audio) {
-      audio.pause();
-      setState("paused");
-    } else if (state === "paused" && audio) {
-      void audio.play();
-      setState("speaking");
-    }
-  };
 
   return (
     <div className={cn("flex items-center gap-1", className)}>
@@ -110,6 +137,11 @@ let activePlayback: {
   setState: Dispatch<SetStateAction<"idle" | "loading" | "speaking" | "paused">>;
 } | null = null;
 
+let browserUtterance: {
+  utterance: SpeechSynthesisUtterance;
+  setState: Dispatch<SetStateAction<"idle" | "loading" | "speaking" | "paused">>;
+} | null = null;
+
 function stopActivePlayback() {
   if (!activePlayback) return;
   activePlayback.audio.pause();
@@ -117,6 +149,70 @@ function stopActivePlayback() {
   URL.revokeObjectURL(activePlayback.url);
   activePlayback.setState("idle");
   activePlayback = null;
+}
+
+function stopBrowserTts() {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  if (browserUtterance) {
+    browserUtterance.setState("idle");
+    browserUtterance = null;
+  }
+}
+
+function playBrowserTts(
+  text: string,
+  lang: string,
+  setState: Dispatch<SetStateAction<"idle" | "loading" | "speaking" | "paused">>,
+) {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+    toast.error("Voice unavailable: backend TTS failed and browser TTS is not supported.");
+    setState("idle");
+    return;
+  }
+  if (!text.trim()) {
+    setState("idle");
+    return;
+  }
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  const voice = pickBrowserVoice(lang);
+  if (voice) {
+    utterance.voice = voice;
+  }
+  // Web Speech API uses BCP-47 codes. "ar" covers MSA + Maghrebi variants on
+  // every modern OS (the browser/OS picks the closest installed voice).
+  utterance.lang = lang === "tn" || lang === "ar" ? "ar" : lang === "fr" ? "fr-FR" : "en-US";
+  utterance.rate = 1;
+  utterance.pitch = 1;
+
+  utterance.onstart = () => setState("speaking");
+  utterance.onend = () => {
+    if (browserUtterance?.utterance === utterance) browserUtterance = null;
+    setState("idle");
+  };
+  utterance.onerror = () => {
+    if (browserUtterance?.utterance === utterance) browserUtterance = null;
+    setState("idle");
+    toast.error("Browser voice playback failed.");
+  };
+
+  browserUtterance = { utterance, setState };
+  window.speechSynthesis.speak(utterance);
+  setState("speaking");
+}
+
+function pickBrowserVoice(lang: string): SpeechSynthesisVoice | null {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
+  const voices = window.speechSynthesis.getVoices();
+  if (voices.length === 0) return null;
+
+  const langCode = lang === "tn" || lang === "ar" ? "ar" : lang === "fr" ? "fr" : "en";
+  // Prefer voices whose lang starts with the requested code.
+  const exact = voices.find((v) => v.lang.toLowerCase().startsWith(langCode));
+  if (exact) return exact;
+  // Fall back to any voice at all so the user still hears *something*.
+  return voices[0] ?? null;
 }
 
 function audioBlob(base64: string, mimeType = "audio/L16;rate=24000"): Blob {

@@ -27,33 +27,70 @@ export async function getEffectiveRole(userId: string): Promise<AppRole> {
  * service_role admin API to keep the data plane consistent.
  */
 async function ensureUserRowExists(user: User): Promise<void> {
-  const { data: existing, error: lookupError } =
-    await supabaseAdmin.auth.admin.getUserById(user.id);
+  // Log the project we're talking to so misconfigured Vercel env vars show up
+  // immediately in the function logs.
+  const projectHint = (process.env.SUPABASE_URL ?? "").replace(
+    /^https?:\/\//,
+    "",
+  );
+  console.log(
+    `[auth] ensureUserRowExists start userId=${user.id} project=${projectHint}`,
+  );
 
-  if (lookupError && lookupError.message.toLowerCase().includes("not found")) {
-    // Fall through to create.
-  } else if (existing?.user) {
+  // 1. Look up the user in auth.users via the admin API.
+  let lookupError: { message: string } | null = null;
+  let existingUser: User | null = null;
+  try {
+    const result = await supabaseAdmin.auth.admin.getUserById(user.id);
+    existingUser = result.data?.user ?? null;
+    lookupError = result.error;
+  } catch (err) {
+    lookupError = { message: err instanceof Error ? err.message : String(err) };
+  }
+
+  if (existingUser) {
+    console.log(`[auth] user ${user.id} already in auth.users, skip`);
     return;
-  } else if (lookupError) {
-    console.warn(
-      "[auth] could not verify auth.users row, attempting to create:",
-      lookupError.message,
-    );
   }
 
-  const { error: createError } = await supabaseAdmin.auth.admin.createUser({
-    id: user.id,
-    email: user.email,
-    email_confirm: true,
-    user_metadata: user.user_metadata ?? {},
-    app_metadata: user.app_metadata ?? {},
-  });
+  if (lookupError) {
+    console.warn(`[auth] getUserById returned error: ${lookupError.message}`);
+  } else {
+    console.warn(`[auth] getUserById returned no user, attempting create`);
+  }
 
-  if (createError && !createError.message.toLowerCase().includes("already")) {
+  // 2. Recreate the user. We deliberately set the same id so foreign keys
+  //    that already reference it stay satisfied on the next insert.
+  const { data: created, error: createError } =
+    await supabaseAdmin.auth.admin.createUser({
+      id: user.id,
+      email: user.email ?? undefined,
+      email_confirm: true,
+      user_metadata: user.user_metadata ?? {},
+      app_metadata: user.app_metadata ?? {},
+    });
+
+  if (createError) {
+    const msg = createError.message.toLowerCase();
+    // Treat "already exists" as success: another concurrent request may have
+    // just provisioned the row.
+    if (msg.includes("already") || msg.includes("duplicate")) {
+      console.log(`[auth] user ${user.id} already exists (race), skip`);
+      return;
+    }
+    console.error(
+      `[auth] createUser failed for ${user.id} (project=${projectHint}): ${createError.message}`,
+    );
     throw new Error(
-      `Failed to provision auth user ${user.id}: ${createError.message}`,
+      `Failed to provision auth user ${user.id} on project ${projectHint}: ${createError.message}. ` +
+        `This usually means SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY on Vercel point to a ` +
+        `different Supabase project than the one the user signed up in.`,
     );
   }
+
+  console.log(
+    `[auth] created auth user ${user.id} (returned id=${created?.user?.id ?? "n/a"})`,
+  );
 }
 
 export const requireSupabaseAuth = createMiddleware({ type: "function" }).server(
@@ -68,7 +105,15 @@ export const requireSupabaseAuth = createMiddleware({ type: "function" }).server
       throw new Error("Unauthorized");
     }
 
-    await ensureUserRowExists(user);
+    console.log(`[auth] requireSupabaseAuth userId=${user.id} email=${user.email}`);
+
+    try {
+      await ensureUserRowExists(user);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      console.error(`[auth] ensureUserRowExists threw: ${message}`);
+      throw err;
+    }
 
     const userId = user.id;
     const role = await getEffectiveRole(userId);

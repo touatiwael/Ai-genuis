@@ -1,0 +1,19 @@
+{
+  "name": "MathGenius AI",
+  "short_name": "MathGenius",
+  "description": "AI-powered Socratic math tutor for K-12 students",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0f",
+  "theme_color": "#7c5cfc",
+  "orientation": "portrait-primary",
+  "categories": ["education", "productivity"],
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "48x48",
+      "type": "image/x-icon"
+    }
+  ]
+}

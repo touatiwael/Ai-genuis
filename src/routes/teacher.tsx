@@ -1,0 +1,57 @@
+import { createFileRoute, Navigate, Outlet } from "@tanstack/react-router";
+import { Plus } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { TeacherSidebar } from "@/components/teacher-sidebar";
+import { PrefsToggle } from "@/components/prefs-toggle";
+import { useAuth } from "@/lib/auth";
+import { useI18n } from "@/lib/i18n";
+import { toast } from "sonner";
+import { createAuthGuard } from "@/lib/auth-guard";
+import { RouteErrorBoundary, RouteNotFound } from "@/components/route-boundaries";
+
+export const Route = createFileRoute("/teacher")({
+  beforeLoad: createAuthGuard("teacher"),
+  component: TeacherLayout,
+  errorComponent: RouteErrorBoundary,
+  notFoundComponent: RouteNotFound,
+});
+
+function TeacherLayout() {
+  const { user, loading } = useAuth();
+  const { t } = useI18n();
+
+  if (loading) return null;
+  if (!user) return <Navigate to="/" />;
+  if (user.role !== "teacher") return <Navigate to="/" />;
+
+  return (
+    <SidebarProvider>
+      <div className="flex min-h-screen w-full">
+        <TeacherSidebar />
+
+        <div className="flex min-w-0 flex-1 flex-col">
+          <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border/60 bg-background/80 px-4 backdrop-blur-xl">
+            <SidebarTrigger />
+            <div className="ms-auto flex items-center gap-2">
+              <Button
+                size="sm"
+                className="hidden gap-1.5 sm:inline-flex"
+                onClick={() => toast.success(t("teacher.assignments.new.toast"))}
+              >
+                <Plus className="h-4 w-4" />
+                <span>{t("teacher.header.new_assignment")}</span>
+              </Button>
+              <PrefsToggle />
+            </div>
+          </header>
+
+          <main className="flex-1">
+            <Outlet />
+          </main>
+        </div>
+      </div>
+    </SidebarProvider>
+  );
+}

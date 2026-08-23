@@ -2,8 +2,33 @@
 import { createServerFn } from "@tanstack/react-start";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { createScopedDb } from "@/integrations/supabase/scoped.server";
 import type { UIMessage } from "ai";
+
+/**
+ * Last-line defense: ensure the current user exists in `auth.users` of the
+ * Supabase project the server is talking to. The auth middleware also does
+ * this, but routing this through a shared helper makes the guarantee
+ * survive module-level caching quirks and any future routes that don't
+ * use the same middleware chain.
+ */
+async function ensureUserRow(userId: string, email: string | null | undefined): Promise<void> {
+  const { data: existing, error: lookupError } =
+    await supabaseAdmin.auth.admin.getUserById(userId);
+  if (existing?.user) return;
+  if (lookupError && !lookupError.message.toLowerCase().includes("not found")) {
+    console.warn(`[tutor-history] getUserById error: ${lookupError.message}`);
+  }
+  const { error: createError } = await supabaseAdmin.auth.admin.createUser({
+    id: userId,
+    email: email ?? undefined,
+    email_confirm: true,
+  });
+  if (createError && !createError.message.toLowerCase().includes("already")) {
+    throw new Error(`ensureUserRow failed for ${userId}: ${createError.message}`);
+  }
+}
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -72,6 +97,15 @@ export const createThreadFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<any> => {
     const db = createScopedDb(context);
+
+    // Last-line defense: guarantee the user row exists in auth.users before
+    // the insert. See ensureUserRow comment for the why.
+    try {
+      await ensureUserRow(context.userId, undefined);
+    } catch (err) {
+      console.error("[tutor-history] ensureUserRow failed:", err);
+      throw err;
+    }
 
     const { data, error } = await db
       .insertOwned("tutor_threads", { title: "", lang: "fr" }, "user_id")
